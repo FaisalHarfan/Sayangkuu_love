@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1b2537">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="DuoKasir & Finance AI — Multi-Business POS & Financial Recap">
+  <title>Macco by Fan — Multi-Bisnis POS & Rekap AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="kasir.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+
+<body>
+  <!-- AUTH GATE: LOGIN & REGISTER -->
+  <div class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-logo-icon">m</div>
+        <div class="brand-text">
+          <span class="brand-title">macco</span>
+          <span class="brand-sub">by fan</span>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-tab="login">Masuk</button>
+        <button type="button" class="auth-tab" data-auth-tab="register">Daftar Akun</button>
+      </div>
+
+      <!-- FORM LOGIN -->
+      <form id="form-login" class="auth-form">
+        <div class="auth-field">
+          <label for="login-identifier">Email atau Username</label>
+          <input type="text" id="login-identifier" placeholder="Masukkan email atau username" autocomplete="username" required>
+        </div>
+        <div class="auth-field">
+          <label for="login-password">Password</label>
+          <div class="auth-pw-wrap">
+            <input type="password" id="login-password" placeholder="Masukkan password" autocomplete="current-password" required>
+            <button type="button" class="auth-pw-toggle" data-toggle-pw="login-password" aria-label="Tampilkan password">Lihat</button>
+          </div>
+        </div>
+        <div class="auth-error" id="login-error" hidden></div>
+        <button type="submit" class="auth-submit-btn" id="btn-login-submit">Masuk ke Kasir</button>
+      </form>
+
+      <!-- FORM DAFTAR (REGISTER) -->
+      <form id="form-register" class="auth-form" hidden>
+        <div class="auth-field">
+          <label for="reg-username">Username</label>
+          <input type="text" id="reg-username" placeholder="Contoh: Faisal Harfan" autocomplete="name" required>
+        </div>
+        <div class="auth-field">
+          <label for="reg-email">Email</label>
+          <input type="email" id="reg-email" placeholder="nama@email.com" autocomplete="email" required>
+        </div>
+        <div class="auth-field">
+          <label for="reg-role">Peran Akun</label>
+          <select id="reg-role">
+            <option value="kasir">Karyawan (Kasir POS, Struk & AI)</option>
+            <option value="owner">Owner (Akses Penuh)</option>
+          </select>
+        </div>
+        <div class="auth-field" id="reg-owner-code-wrap" hidden>
+          <label for="reg-owner-code">Kode Akses Owner</label>
+          <input type="password" id="reg-owner-code" placeholder="Masukkan kode khusus Owner">
+        </div>
+        <div class="auth-field">
+          <label for="reg-password">Password</label>
+          <div class="auth-pw-wrap">
+            <input type="password" id="reg-password" placeholder="Minimal 6 karakter" autocomplete="new-password" required>
+            <button type="button" class="auth-pw-toggle" data-toggle-pw="reg-password" aria-label="Tampilkan password">Lihat</button>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label for="reg-password-confirm">Konfirmasi Password (Verifikasi Ulang)</label>
+          <div class="auth-pw-wrap">
+            <input type="password" id="reg-password-confirm" placeholder="Ketik ulang password yang sama" autocomplete="new-password" required>
+            <button type="button" class="auth-pw-toggle" data-toggle-pw="reg-password-confirm" aria-label="Tampilkan password">Lihat</button>
+          </div>
+          <small class="auth-match-hint" id="reg-pw-match" hidden></small>
+        </div>
+        <div class="auth-error" id="register-error" hidden></div>
+        <button type="submit" class="auth-submit-btn" id="btn-register-submit">Daftar & Masuk</button>
+      </form>
+
+      <div style="margin-top:14px; text-align:center;">
+        <button type="button" id="btn-toggle-server-cfg" style="background:none; color:var(--ink-muted); font-size:11.5px; text-decoration:underline;">
+          Atur Server API (untuk HP / APK)
+        </button>
+        <div id="server-cfg-box" hidden style="margin-top:10px; text-align:left; background:#f8fafc; border:1px solid var(--line-color); border-radius:10px; padding:10px;">
+          <label for="cfg-api-base" style="display:block; font-size:11px; font-weight:700; margin-bottom:4px;">URL Server Backend (/api)</label>
+          <div style="display:flex; gap:6px;">
+            <input type="url" id="cfg-api-base" placeholder="http://192.168.1.10:3000/api" style="flex:1; height:36px; padding:0 10px; border:1px solid var(--line-color); border-radius:8px; font-size:12px;">
+            <button type="button" id="btn-save-api-base" style="padding:0 12px; height:36px; border-radius:8px; background:var(--matcha-green); color:#fff; font-size:12px; font-weight:700;">Simpan</button>
+          </div>
+          <small id="server-cfg-status" style="display:block; margin-top:4px; font-size:10.5px; color:var(--ink-muted);">Kosongkan jika akses lewat browser di server yang sama.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pos-app" id="pos-app" hidden>
+    <!-- Global Full-Width Top Header -->
+    <header class="app-topbar">
+      <div class="app-topbar-brand">
+        <a class="pos-brand" href="kasir.html" id="brand-home">
+          <div class="brand-logo-icon">m</div>
+          <div class="brand-text">
+            <span class="brand-title">macco</span>
+            <span class="brand-sub">by fan</span>
+          </div>
+        </a>
+      </div>
+      <div class="app-topbar-main">
+        <div class="topbar-title-group">
+          <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Buka Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <h1 id="page-title">Kasir POS</h1>
+        </div>
+        <div class="app-topbar-right">
+          <div class="topbar-date-pill">
+            <svg class="topbar-cal-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span id="topbar-date"></span>
+          </div>
+          <div class="profile-dropdown-wrap">
+            <button type="button" class="cashier-pill-btn" id="btn-cashier-profile" title="Akun Aktif">
+              <span class="avatar" id="topbar-user-initials">FH</span>
+              <span class="cashier-pill-info">
+                <b id="topbar-user-name">Faisal Harfan</b>
+                <small id="topbar-user-role">Kasir · Aktif</small>
+              </span>
+              <span class="cashier-pill-caret">▾</span>
+            </button>
+            <div class="profile-dropdown-menu" id="cashier-profile-menu" hidden>
+              <div class="profile-dd-head">
+                <b id="dropdown-user-name">Faisal Harfan</b>
+                <small id="dropdown-user-email">-</small>
+              </div>
+              <button type="button" class="profile-dd-logout" id="btn-logout">Keluar (Logout)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sidebar Left -->
+    <aside class="sidebar" id="app-sidebar">
+      <div class="sidebar-mobile-head">
+        <div class="pos-brand">
+          <div class="brand-logo-icon">m</div>
+          <div class="brand-text">
+            <span class="brand-title">macco</span>
+            <span class="brand-sub">by fan</span>
+          </div>
+        </div>
+        <button type="button" class="mobile-drawer-close" id="btn-close-mobile-menu" aria-label="Tutup Menu">&times;</button>
+      </div>
+      <!-- Navigation -->
+      <nav class="side-nav">
+        <a class="side-link active" href="#menu" data-view="menu">
+          <span class="nav-text">Kasir POS</span>
+        </a>
+        <a class="side-link" href="#history" data-view="history">
+          <span class="nav-text">Riwayat Struk</span>
+        </a>
+        <a class="side-link" href="#ai-bot" data-view="ai-bot">
+          <span class="nav-text">Macco AI</span>
+        </a>
+        <a class="side-link" href="#talangan" data-view="talangan" data-owner-only="true">
+          <span class="nav-text">Pendapatan Mingguan</span>
+        </a>
+        <a class="side-link" href="#inventory" data-view="inventory" data-owner-only="true">
+          <span class="nav-text">Stok & Beban</span>
+        </a>
+        <a class="side-link" href="#reports" data-view="reports" data-owner-only="true">
+          <span class="nav-text">Rekap Closing</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Workspace Center -->
+    <main class="workspace">
+      <!-- VIEW 1: KASIR POS (#menu) -->
+      <section class="view-section menu-area" id="view-menu">
+        <div class="menu-sticky-header">
+          <div class="menu-toolbar">
+            <div class="category-tabs" role="tablist">
+              <button class="category-tab active" type="button" role="tab" data-category="matcha">
+                <span>Matcha</span>
+                <span class="cat-count" id="count-matcha">0</span>
+              </button>
+              <button class="category-tab" type="button" role="tab" data-category="coffee">
+                <span>Coffee</span>
+                <span class="cat-count" id="count-coffee">0</span>
+              </button>
+              <button class="category-tab" type="button" role="tab" data-category="macncheese">
+                <span>Mac N Cheese</span>
+                <span class="cat-count" id="count-macncheese">0</span>
+              </button>
+            </div>
+            <div class="search-box">
+              <svg class="search-icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input id="menu-search" type="search" placeholder="Search Menu" aria-label="Search Menu">
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-grid" id="menu-grid" aria-live="polite"></div>
+        <p class="empty-menu" id="empty-menu" hidden>Menu yang kamu cari belum ditemukan.</p>
+      </section>
+
+      <!-- VIEW 6: RIWAYAT STRUK (#history) -->
+      <section class="view-section" id="view-history" hidden>
+        <div class="report-card history-flush-card">
+          <div class="report-card-head">
+            <div>
+              <h3>Daftar Riwayat Transaksi & Struk Pembelian</h3>
+            </div>
+            <div class="search-box history-search-box">
+              <svg class="search-icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input id="history-search" type="search" placeholder="Cari no order / item..." aria-label="Cari order">
+            </div>
+          </div>
+
+          <div class="transaction-table">
+            <div class="transaction-row table-head">
+              <span>Order #</span>
+              <span>Bisnis</span>
+              <span>Waktu</span>
+              <span>Metode</span>
+              <span>Rincian Item</span>
+              <span style="text-align:right;">Total</span>
+              <span style="text-align:right;">Aksi</span>
+            </div>
+            <div id="full-history-rows"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CONVERSATIONAL AI BOT ASSISTANT (#ai-bot) -->
+      <section class="view-section" id="view-ai-bot" hidden>
+        <div class="ai-chat-layout">
+
+          <!-- Left Sidebar for Chat Sessions & New Chat Button -->
+          <aside class="ai-chat-sidebar">
+            <button type="button" class="btn-new-chat" id="btn-new-chat">
+              <span class="plus-icon">+</span>
+              <span>New</span>
+            </button>
+            <div class="chat-sessions-header">
+              <span>Chats and tasks <span class="chat-header-caret">⌄</span></span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="6" y1="12" x2="18" y2="12"></line>
+                <line x1="9" y1="18" x2="15" y2="18"></line>
+              </svg>
+            </div>
+            <div class="chat-sessions-list" id="chat-sessions-list">
+              <!-- Rendered via JS -->
+            </div>
+          </aside>
+
+          <!-- Main Chat Panel -->
+          <div class="ai-chat-main">
+            <!-- Chat Messages Container -->
+            <div class="ai-chat-thread" id="ai-chat-thread">
+              <!-- Messages rendered dynamically based on active session -->
+            </div>
+
+            <!-- Bottom Sticky Chat Input Bar -->
+            <div class="ai-chat-input-area">
+              <!-- Hidden File Input for AI Image Upload -->
+              <input type="file" id="ai-image-upload" accept="image/*" hidden>
+
+              <!-- Pill Input Bar -->
+              <div class="gemini-pill-container">
+                <div class="gemini-pill-top-row">
+                  <!-- Image Preview Chip (Hidden by default) -->
+                  <div class="ai-img-chip" id="ai-img-chip" hidden>
+                    <img id="ai-img-thumb" src="" alt="Nota Preview">
+                    <span id="ai-img-filename">nota.jpg</span>
+                    <button type="button" id="btn-remove-img" class="btn-remove-img">&times;</button>
+                  </div>
+                </div>
+
+                <textarea id="ai-text-input" class="gemini-input"
+                  placeholder="Tempel laporan penjualan / pengeluaran di sini..." autocomplete="off"
+                  rows="1"></textarea>
+
+                <div class="gemini-bottom-row">
+                  <button type="button" class="gemini-plus-btn" id="btn-trigger-upload" title="Upload Foto Nota / Struk"
+                    aria-label="Upload Foto">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path
+                        d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48">
+                      </path>
+                    </svg>
+                  </button>
+                  <div class="gemini-right-actions">
+                    <button type="button" class="gemini-submit-btn" id="btn-parse-ai" title="Kirim Pesan"
+                      aria-label="Kirim">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+        </div>
+      </section>
+
+      <!-- VIEW 3: PENDAPATAN MINGGUAN & TALANGAN KAS (#talangan) -->
+      <section class="view-section" id="view-talangan" hidden>
+        <div class="weekly-topbar">
+          <div class="category-tabs weekly-subtabs" role="tablist">
+            <button class="category-tab active" type="button" data-rev-tab="matcha">Matcha</button>
+            <button class="category-tab" type="button" data-rev-tab="macncheese">Mac N Cheese</button>
+            <button class="category-tab" type="button" data-rev-tab="loans">Talangan Kas</button>
+          </div>
+          <div class="weekly-controls" id="weekly-controls">
+            <div class="date-filter-wrap" id="weekly-date-filter-wrap">
+              <button type="button" class="date-filter-trigger" id="btn-weekly-date-toggle" aria-expanded="false">
+                <span class="date-trigger-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                </span>
+                <span class="date-trigger-label" id="weekly-range-label">Date</span>
+                <span class="date-trigger-caret" aria-hidden="true">⌄</span>
+              </button>
+              <div class="date-filter-popover" id="weekly-date-popover" hidden>
+                <div class="date-pop-title">FILTER BERDASARKAN TANGGAL</div>
+                <div class="date-pop-field">
+                  <label for="weekly-date-from">DARI TANGGAL</label>
+                  <input type="date" id="weekly-date-from">
+                </div>
+                <div class="date-pop-field">
+                  <label for="weekly-date-to">SAMPAI TANGGAL</label>
+                  <input type="date" id="weekly-date-to">
+                </div>
+                <div class="date-pop-actions">
+                  <button type="button" class="date-pop-apply" id="btn-weekly-date-apply">APPLY</button>
+                  <button type="button" class="date-pop-reset" id="btn-weekly-date-reset">RESET</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="weekly-actions-group" id="talangan-actions-group" hidden>
+            <button type="button" class="btn-secondary btn-small" id="btn-reset-talangan">Reset Data</button>
+            <button type="button" class="btn-primary" id="btn-open-talangan-modal">+ Catat Talangan Baru</button>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW: PENDAPATAN MINGGUAN (MATCHA / MAC N CHEESE) -->
+        <div id="weekly-revenue-pane">
+          <div class="weekly-summary-cards">
+            <article class="w-stat-card">
+              <span class="w-stat-label" id="w-total-label">Total Pendapatan Matcha (7 Hari)</span>
+              <strong class="w-stat-val" id="w-total-val">Rp 0</strong>
+              <small class="w-stat-sub" id="w-total-sub">0 transaksi minggu ini</small>
+            </article>
+            <article class="w-stat-card">
+              <span class="w-stat-label">Rata-rata Per Hari</span>
+              <strong class="w-stat-val" id="w-avg-val">Rp 0</strong>
+              <small class="w-stat-sub">Berdasarkan 7 hari (Senin–Minggu)</small>
+            </article>
+            <article class="w-stat-card">
+              <span class="w-stat-label">Hari Tertinggi</span>
+              <strong class="w-stat-val" id="w-best-val">Rp 0</strong>
+              <small class="w-stat-sub" id="w-best-day">Belum ada penjualan</small>
+            </article>
+          </div>
+
+          <div class="report-card weekly-table-card">
+            <div class="report-card-head">
+              <div>
+                <h3 id="w-table-title">Nominal Pendapatan Per Hari — Matcha</h3>
+              </div>
+              <span class="weekly-total-pill" id="w-table-total-pill">Total: Rp 0</span>
+            </div>
+
+            <div class="weekly-table">
+              <div class="weekly-row table-head">
+                <span>Hari</span>
+                <span>Tanggal</span>
+                <span>Transaksi</span>
+                <span>QRIS</span>
+                <span>Tunai</span>
+                <span style="text-align:right;">Nominal</span>
+              </div>
+              <div id="weekly-daily-rows"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-VIEW: TALANGAN KAS -->
+        <div id="talangan-loans-pane" hidden>
+          <div class="talangan-summary-cards">
+            <article class="t-card green">
+              <div class="t-details" style="width:100%;">
+                <div class="t-label-row">
+                  <span class="t-label">Saldo Kas Matcha</span>
+                  <button type="button" class="t-edit-btn" id="btn-edit-kas-matcha" title="Ubah Saldo Kas Matcha" aria-label="Ubah Saldo Kas Matcha">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                  </button>
+                </div>
+                <strong id="kas-matcha-val">Rp 0</strong>
+              </div>
+            </article>
+
+            <article class="t-card orange">
+              <div class="t-details" style="width:100%;">
+                <div class="t-label-row">
+                  <span class="t-label">Saldo Kas Mac N Cheese</span>
+                  <button type="button" class="t-edit-btn" id="btn-edit-kas-mac" title="Ubah Saldo Kas Mac N Cheese" aria-label="Ubah Saldo Kas Mac N Cheese">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                  </button>
+                </div>
+                <strong id="kas-macncheese-val">Rp 0</strong>
+              </div>
+            </article>
+
+            <article class="t-card alert">
+              <div class="t-details">
+                <span class="t-label">Net Talangan Inter-Bisnis</span>
+                <strong id="net-loan-val">Rp 0</strong>
+                <small id="net-loan-desc">Tidak ada utang aktif</small>
+              </div>
+            </article>
+          </div>
+
+          <div class="report-card">
+            <div class="report-card-head">
+              <div>
+                <h3>Daftar Talangan Kas (Hutang / Piutang)</h3>
+              </div>
+            </div>
+
+            <div class="loan-table" id="loan-table">
+              <div class="loan-row table-head">
+                <span>Tanggal</span>
+                <span>Peminjam (Utang)</span>
+                <span>Pemberi Kas</span>
+                <span>Keterangan</span>
+                <span>Jumlah</span>
+                <span>Status & Aksi</span>
+              </div>
+              <div id="loan-list-rows"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: STOK & BEBAN OPERASIONAL (#inventory) -->
+      <section class="view-section" id="view-inventory" hidden>
+        <div class="weekly-topbar">
+          <div class="category-tabs weekly-subtabs" role="tablist">
+            <button class="category-tab sub-tab active" type="button" data-sub="stok-matcha">Stok Matcha</button>
+            <button class="category-tab sub-tab" type="button" data-sub="stok-mac">Stok Mac N Cheese</button>
+            <button class="category-tab sub-tab" type="button" data-sub="expense">Pengeluaran (Beban)</button>
+          </div>
+          <div class="search-box history-search-box" id="inventory-search-wrap">
+            <svg class="search-icon-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="inventory-search" type="search" placeholder="Cari bahan baku..." aria-label="Cari bahan baku">
+          </div>
+          <button class="btn-primary" id="btn-open-expense-modal" hidden>+ Catat Pengeluaran Baru</button>
+        </div>
+
+        <div class="sub-view-area" id="subview-stok-matcha">
+          <div class="report-card erp-table-card">
+            <div class="erp-inv-row table-head">
+              <span>ITEM INFORMATION</span>
+              <span>CATEGORY</span>
+              <span>UNIT</span>
+              <span style="text-align:right;">STOCK</span>
+              <span style="text-align:right;">MIN STOCK</span>
+              <span>STATUS</span>
+              <span style="text-align:right;">ACTIONS</span>
+            </div>
+            <div id="stock-list-matcha"></div>
+          </div>
+        </div>
+
+        <div class="sub-view-area" id="subview-stok-mac" hidden>
+          <div class="report-card erp-table-card">
+            <div class="erp-inv-row table-head">
+              <span>ITEM INFORMATION</span>
+              <span>CATEGORY</span>
+              <span>UNIT</span>
+              <span style="text-align:right;">STOCK</span>
+              <span style="text-align:right;">MIN STOCK</span>
+              <span>STATUS</span>
+              <span style="text-align:right;">ACTIONS</span>
+            </div>
+            <div id="stock-list-macncheese"></div>
+          </div>
+        </div>
+
+        <div class="sub-view-area" id="subview-expense" hidden>
+          <div class="report-card erp-table-card">
+            <div class="report-card-head" style="padding: 16px 18px 0;">
+              <div>
+                <h3>Riwayat Pengeluaran (Beban Operasional)</h3>
+              </div>
+            </div>
+
+            <div class="expense-table" id="expense-table">
+              <div class="expense-row table-head">
+                <span>Tanggal</span>
+                <span>Bisnis</span>
+                <span>Kategori</span>
+                <span>Sumber Kas</span>
+                <span>Deskripsi</span>
+                <span style="text-align:right;">Jumlah</span>
+              </div>
+              <div id="expense-list-rows"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: REKAP CLOSING KEUANGAN (#reports) -->
+      <section class="view-section report-area" id="view-reports" hidden>
+        <div class="section-head report-heading"
+          style="justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8e2; padding-bottom:0; margin-bottom:24px; gap:15px; flex-wrap:wrap;">
+          <div class="report-tabs" style="display:flex; gap:16px;">
+            <button class="view-tab report-biz-tab active" data-rtab="matcha"
+              style="background:none; border:none; padding:8px 12px 14px; font-weight:600; cursor:pointer; color:var(--ink-heading); border-bottom:2px solid var(--matcha-green); font-size:14px; transform:translateY(1px);">🍵
+              Rekap Matcha</button>
+            <button class="view-tab report-biz-tab" data-rtab="macncheese"
+              style="background:none; border:none; padding:8px 12px 14px; font-weight:600; cursor:pointer; color:var(--ink-muted); border-bottom:2px solid transparent; font-size:14px; transform:translateY(1px);">🧀
+              Rekap Mac N Cheese</button>
+          </div>
+          <div class="report-controls" style="display:flex; gap:12px; align-items:center; margin-bottom:14px;">
+            <div class="date-filter-wrapper" style="position:relative;">
+              <button type="button" id="btn-date-filter" class="btn-date-filter"
+                style="padding:6px 12px; border-radius:6px; border:1px solid #dcdcdc; font-size:13px; background:#fff; font-family:inherit; cursor:pointer; display:flex; align-items:center; gap:8px; color:var(--ink-heading); font-weight:600;">
+                📅 <span>Date</span> ⌄
+              </button>
+
+              <!-- Popup Filter -->
+              <div id="date-filter-popup" class="date-filter-popup" hidden
+                style="position:absolute; top:calc(100% + 8px); right:0; background:#fff; border-radius:12px; padding:20px; width:280px; box-shadow:0 10px 25px rgba(0,0,0,0.1); border:1px solid #e2e8e2; z-index:100; text-align:left;">
+
+                <div class="filter-section">
+                  <div class="filter-label"
+                    style="font-size:11px; font-weight:800; color:var(--ink-muted); margin-bottom:10px; letter-spacing:0.5px; text-transform:uppercase;">
+                    Pilihan Cepat</div>
+                  <div class="quick-picks"
+                    style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:20px;">
+                    <button type="button" class="quick-btn" data-range="today">Hari Ini</button>
+                    <button type="button" class="quick-btn" data-range="month">Bulan Ini</button>
+                    <button type="button" class="quick-btn" data-range="last30">30 Hari Terakhir</button>
+                    <button type="button" class="quick-btn" data-range="year">Tahun Ini</button>
+                  </div>
+                </div>
+
+                <div class="filter-section">
+                  <div class="filter-label"
+                    style="font-size:11px; font-weight:800; color:var(--ink-muted); margin-bottom:10px; letter-spacing:0.5px; text-transform:uppercase;">
+                    Rentang Manual</div>
+                  <div style="margin-bottom:12px;">
+                    <label
+                      style="font-size:11px; font-weight:700; color:#888; display:block; margin-bottom:4px; text-transform:uppercase;">Dari
+                      Tanggal</label>
+                    <input type="date" id="filter-date-start" class="date-input"
+                      style="width:100%; padding:8px 12px; border:1px solid #e2e8e2; border-radius:6px; font-family:inherit; font-size:13px; color:var(--ink-heading); font-weight:500;">
+                  </div>
+                  <div style="margin-bottom:20px;">
+                    <label
+                      style="font-size:11px; font-weight:700; color:#888; display:block; margin-bottom:4px; text-transform:uppercase;">Sampai
+                      Tanggal</label>
+                    <input type="date" id="filter-date-end" class="date-input"
+                      style="width:100%; padding:8px 12px; border:1px solid #e2e8e2; border-radius:6px; font-family:inherit; font-size:13px; color:var(--ink-heading); font-weight:500;">
+                  </div>
+                </div>
+
+                <div class="filter-actions" style="display:flex; gap:8px;">
+                  <button type="button" id="btn-apply-filter"
+                    style="flex:1; padding:10px; background:#2563eb; color:white; font-weight:700; border:none; border-radius:6px; cursor:pointer; font-size:13px;">APPLY</button>
+                  <button type="button" id="btn-reset-filter"
+                    style="flex:1; padding:10px; background:#f4f7f4; color:var(--ink-muted); font-weight:700; border:none; border-radius:6px; cursor:pointer; font-size:13px;">RESET</button>
+                </div>
+              </div>
+            </div>
+            <button class="btn-success" id="btn-copy-wa"
+              style="padding:6px 14px; font-size:13px; border-radius:6px; display:flex; align-items:center; gap:6px;">📱
+              Copy Rekap WA</button>
+            <button class="text-button" id="export-report" type="button" style="font-size:13px; padding:6px;">Export CSV
+              ↗</button>
+          </div>
+        </div>
+
+        <div class="report-stats">
+          <article class="stat-box">
+            <div class="stat-icon-wrapper green">↗</div>
+            <div class="stat-content">
+              <span class="stat-title">Total Pendapatan (Omset)</span>
+              <strong id="report-sales">Rp 0</strong>
+              <small id="sales-breakdown">0 transaksi selesai</small>
+            </div>
+          </article>
+          <article class="stat-box">
+            <div class="stat-icon-wrapper orange">📉</div>
+            <div class="stat-content">
+              <span class="stat-title">Total Pengeluaran (Beban)</span>
+              <strong id="report-expenses">Rp 0</strong>
+              <small id="expense-breakdown">0 catatan pengeluaran</small>
+            </div>
+          </article>
+          <article class="stat-box">
+            <div class="stat-icon-wrapper sage">★</div>
+            <div class="stat-content">
+              <span class="stat-title">Laba Bersih (Net Profit)</span>
+              <strong id="report-profit">Rp 0</strong>
+              <small id="profit-status">Laba Operasional</small>
+            </div>
+          </article>
+        </div>
+
+        <div class="report-grid">
+          <article class="report-card">
+            <div class="report-card-head">
+              <div>
+                <h3 id="report-summary-title">Ringkasan Finansial Matcha</h3>
+              </div>
+            </div>
+
+            <div class="biz-comparison-table">
+              <div class="comp-row head">
+                <span>Metrik Laporan</span>
+                <span>Nilai (Rp)</span>
+              </div>
+              <div class="comp-row">
+                <span>Total Penjualan (Kotor)</span>
+                <b id="comp-rev">Rp 0</b>
+              </div>
+              <div class="comp-row">
+                <span>Total Pengeluaran & Belanja</span>
+                <span id="comp-exp" class="text-red">Rp 0</span>
+              </div>
+              <div class="comp-row">
+                <span>Laba Bersih Operasional</span>
+                <b id="comp-net" class="text-green">Rp 0</b>
+              </div>
+              <div class="comp-row highlight">
+                <span>Saldo Kas Real Saat Ini</span>
+                <strong id="comp-cash">Rp 0</strong>
+              </div>
+            </div>
+          </article>
+
+          <article class="report-card">
+            <div class="report-card-head">
+              <div>
+                <h3>Menu Terlaris</h3>
+              </div>
+            </div>
+            <ol class="top-items" id="top-items-list">
+              <li style="padding:15px 0; color:var(--muted); font-size:11px;">Belum ada data penjualan</li>
+            </ol>
+          </article>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Right Sidebar Panel: Order & Checkout Panel -->
+    <aside class="order-panel" id="orders" aria-labelledby="order-title">
+      <!-- Order Panel Header -->
+      <div class="order-head">
+        <h2 id="order-title">Keranjang Belanja</h2>
+        <div class="order-head-actions">
+          <button class="clear-button" id="clear-order" type="button">Bersihkan</button>
+          <button type="button" class="mobile-cart-close" id="btn-close-cart-mobile" aria-label="Tutup Keranjang">&times;</button>
+        </div>
+      </div>
+
+      <div class="cart-items" id="cart-items">
+        <div class="empty-cart">
+          <div class="empty-cart-icon">🛒</div>
+          <b>Belum Ada Pesanan</b>
+          <p>Klik tombol "+" pada menu untuk memilih produk.</p>
+        </div>
+      </div>
+
+      <div class="order-footer">
+        <div class="order-summary-card">
+          <div class="price-lines">
+            <div class="price-row">
+              <span>Subtotal</span>
+              <b id="subtotal">Rp 0</b>
+            </div>
+            <div class="price-row discount-line">
+              <span>Diskon</span>
+              <b id="discount-total">− Rp 0</b>
+            </div>
+          </div>
+
+          <div class="grand-total-box">
+            <span class="grand-label">Total Pembayaran</span>
+            <strong id="grand-total">Rp 0</strong>
+          </div>
+        </div>
+
+        <div class="order-options-card">
+          <div class="discount-row">
+            <label for="discount">Diskon Promo</label>
+            <select id="discount">
+              <option value="0">Tanpa diskon</option>
+              <option value="10">Promo Member · 10%</option>
+              <option value="15">Diskon Hemat · 15%</option>
+              <option value="20">Promo Closing · 20%</option>
+            </select>
+          </div>
+
+          <div class="payment-section">
+            <div class="payment-header">
+              <span>Metode Pembayaran</span>
+              <small id="payment-note">Bayar di Kasir</small>
+            </div>
+            <div class="payment-methods" role="group" aria-label="Metode pembayaran">
+              <button class="payment-method active" type="button" data-payment="cash">
+                <span class="pay-icon">▣</span>
+                <span>Tunai</span>
+              </button>
+              <button class="payment-method" type="button" data-payment="qris">
+                <span class="pay-icon">▦</span>
+                <span>QRIS</span>
+              </button>
+              <button class="payment-method" type="button" data-payment="card">
+                <span class="pay-icon">▤</span>
+                <span>Kartu</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <button class="checkout-button" id="checkout" type="button" disabled>
+          <span>Selesaikan Pembayaran</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile Navigation Backdrop & Sticky Cart Bar -->
+    <div class="mobile-backdrop" id="mobile-nav-backdrop" hidden></div>
+    <div class="mobile-cart-bar" id="mobile-cart-bar">
+      <div class="mobile-cart-info">
+        <span class="mobile-cart-badge" id="mobile-cart-count">0 item</span>
+        <b class="mobile-cart-total" id="mobile-cart-total">Rp 0</b>
+      </div>
+      <button type="button" class="mobile-cart-open-btn" id="btn-open-cart-mobile">Lihat Keranjang</button>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT SALDO KAS -->
+  <div class="modal-overlay" id="modal-edit-kas" hidden>
+    <div class="modal-box pay-modal-box" style="max-width:400px;">
+      <div class="modal-head pay-modal-head">
+        <div class="modal-brand-wrap">
+          <div class="modal-brand-icon">m</div>
+          <div class="modal-brand-text">
+            <span class="modal-brand-sub">macco by fan</span>
+            <h3 id="edit-kas-title">Ubah Saldo Kas</h3>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="close-modal-edit-kas" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="form-edit-kas">
+        <input type="hidden" id="edit-kas-biz" value="matcha">
+        <div class="form-group">
+          <label for="edit-kas-amount">Nominal Saldo Kas Baru (Rp)</label>
+          <input type="number" id="edit-kas-amount" min="0" step="500" placeholder="0" required style="font-size:16px; font-weight:700;">
+        </div>
+        <div class="modal-actions pay-modal-actions">
+          <button type="button" class="btn-secondary" id="cancel-edit-kas">Batal</button>
+          <button type="submit" class="btn-primary">Simpan Saldo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TALANGAN -->
+  <div class="modal-overlay" id="modal-talangan" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>⚖️ Catat Talangan Kas Baru</h3>
+        <button class="modal-close" id="close-modal-talangan">&times;</button>
+      </div>
+      <form id="form-talangan">
+        <div class="form-group">
+          <label for="t-borrower">Bisnis yang Meminjam (Memakai Kas):</label>
+          <select id="t-borrower" required>
+            <option value="macncheese">🧀 Mac N Cheese Hub</option>
+            <option value="matcha">🍵 Matcha</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="t-lender">Bisnis Pemberi Pinjaman (Kas Digunakan):</label>
+          <select id="t-lender" required disabled>
+            <option value="matcha">🍵 Matcha</option>
+            <option value="macncheese">🧀 Mac N Cheese Hub</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="t-amount">Jumlah Nominal Talangan (Rp):</label>
+          <input type="number" id="t-amount" min="1000" step="1000" placeholder="Contoh: 100000" required>
+        </div>
+        <div class="form-group">
+          <label for="t-note">Alasan / Catatan Penggunaan Uang:</label>
+          <input type="text" id="t-note" placeholder="Contoh: Beli keju tambahan, kas MacNCheese habis" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="cancel-talangan">Batal</button>
+          <button type="submit" class="btn-primary">Simpan Talangan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EXPENSE -->
+  <div class="modal-overlay" id="modal-expense" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>💸 Catat Pengeluaran Operasional</h3>
+        <button class="modal-close" id="close-modal-expense">&times;</button>
+      </div>
+      <form id="form-expense">
+        <div class="form-group">
+          <label for="exp-biz">Untuk Bisnis:</label>
+          <select id="exp-biz" required>
+            <option value="matcha">🍵 Matcha</option>
+            <option value="macncheese">🧀 Mac N Cheese Hub</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="exp-category">Kategori Pengeluaran:</label>
+          <select id="exp-category" required>
+            <option value="Bahan Baku">Bahan Baku & Dapur</option>
+            <option value="Kemasan">Kemasan & Packaging</option>
+            <option value="Operasional">Listrik, Air & Gas</option>
+            <option value="Lainnya">Lain-lain</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="exp-source">Sumber Uang Kas yang Digunakan:</label>
+          <select id="exp-source" required>
+            <option value="same">Kas Bisnis Sendiri</option>
+            <option value="other">⚠️ Pinjam Kas Bisnis Lain (Buat Talangan Otomatis)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="exp-amount">Jumlah Pengeluaran (Rp):</label>
+          <input type="number" id="exp-amount" min="1000" step="1000" placeholder="Contoh: 50000" required>
+        </div>
+        <div class="form-group">
+          <label for="exp-desc">Deskripsi Pengeluaran:</label>
+          <input type="text" id="exp-desc" placeholder="Contoh: Beli Susu Fresh Milk 5 Liter" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="cancel-expense">Batal</button>
+          <button type="submit" class="btn-primary">Simpan Pengeluaran</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PEMBAYARAN TUNAI (CASH) -->
+  <div class="modal-overlay" id="modal-pay-cash" hidden>
+    <div class="modal-box pay-modal-box" style="max-width:430px;">
+      <div class="modal-head pay-modal-head">
+        <div class="modal-brand-wrap">
+          <div class="modal-brand-icon">m</div>
+          <div class="modal-brand-text">
+            <span class="modal-brand-sub">macco by fan</span>
+            <h3>Pembayaran Tunai</h3>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="close-modal-pay-cash" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="payment-modal-body">
+        <div class="pay-total-card">
+          <span>Total Tagihan</span>
+          <strong id="pay-cash-total">Rp 0</strong>
+        </div>
+
+        <div class="form-group" style="margin-top:14px;">
+          <label for="cash-received-input">Jumlah Uang Diterima (Rp)</label>
+          <input type="number" id="cash-received-input" placeholder="0" min="0" step="1000"
+            style="font-size:18px; font-weight:700; text-align:right;">
+        </div>
+
+        <div class="quick-cash-shelf">
+          <label class="shelf-label">Pilihan Cepat Nominal</label>
+          <div class="quick-cash-btns">
+            <button type="button" class="quick-cash-btn" id="btn-cash-exact">Uang Pas</button>
+            <button type="button" class="quick-cash-btn" data-cash="20000">20.000</button>
+            <button type="button" class="quick-cash-btn" data-cash="50000">50.000</button>
+            <button type="button" class="quick-cash-btn" data-cash="100000">100.000</button>
+          </div>
+        </div>
+
+        <div class="change-display-box" id="change-display-box">
+          <span>Uang Kembalian</span>
+          <strong id="pay-cash-change">Rp 0</strong>
+        </div>
+
+        <div class="modal-actions pay-modal-actions">
+          <button type="button" class="btn-secondary" id="cancel-pay-cash">Batal</button>
+          <button type="button" class="btn-primary" id="confirm-pay-cash" disabled>Konfirmasi Pembayaran</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PEMBAYARAN QRIS -->
+  <div class="modal-overlay" id="modal-pay-qris" hidden>
+    <div class="modal-box pay-modal-box" style="max-width:420px;">
+      <div class="modal-head pay-modal-head">
+        <div class="modal-brand-wrap">
+          <div class="modal-brand-icon">m</div>
+          <div class="modal-brand-text">
+            <span class="modal-brand-sub">macco by fan</span>
+            <h3>Pembayaran QRIS</h3>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="close-modal-pay-qris" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="qris-modal-body" style="text-align:center;">
+        <div class="pay-total-card">
+          <span>Total Pembayaran QRIS</span>
+          <strong id="pay-qris-total">Rp 0</strong>
+        </div>
+
+        <div class="qris-dynamic-badge" id="qris-dynamic-badge">
+          <span class="qris-live-dot"></span>
+          <span>QRIS Dinamis · Nominal Otomatis Terisi</span>
+        </div>
+
+        <div class="qris-image-wrapper">
+          <img id="qris-dynamic-img" src="Assets%20Kasir/qris.jpg" alt="MAMAMATCHA QRIS Code" class="qris-img-display">
+        </div>
+        <p class="qris-merchant-info">
+          <b>MAMAMATCHA GRAHA ASRI BYFAN - FOOD</b><br>
+          <small>NMID: ID1026470036736</small>
+        </p>
+
+        <div class="modal-actions pay-modal-actions">
+          <button type="button" class="btn-secondary" id="cancel-pay-qris">Batal</button>
+          <button type="button" class="btn-primary" id="confirm-pay-qris">Pembayaran QRIS Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PEMBAYARAN KARTU (EDC) -->
+  <div class="modal-overlay" id="modal-pay-card" hidden>
+    <div class="modal-box pay-modal-box" style="max-width:400px;">
+      <div class="modal-head pay-modal-head">
+        <div class="modal-brand-wrap">
+          <div class="modal-brand-icon">m</div>
+          <div class="modal-brand-text">
+            <span class="modal-brand-sub">macco by fan</span>
+            <h3>Pembayaran Kartu EDC</h3>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="close-modal-pay-card" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="card-modal-body" style="text-align:center;">
+        <div class="pay-total-card">
+          <span>Total Pembayaran Kartu</span>
+          <strong id="pay-card-total">Rp 0</strong>
+        </div>
+        <div class="edc-icon" style="font-size:40px; margin:16px 0;">💳</div>
+        <p style="font-size:12px; color:var(--ink-muted); margin-bottom:16px;">Silakan gesek atau masukkan kartu
+          Debit/Kredit pada mesin EDC kasir.</p>
+
+        <div class="modal-actions pay-modal-actions">
+          <button type="button" class="btn-secondary" id="cancel-pay-card">Batal</button>
+          <button type="button" class="btn-primary" id="confirm-pay-card">Pembayaran Kartu Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL STRUK PEMBELIAN (DIGITAL / THERMAL RECEIPT) -->
+  <div class="modal-overlay" id="modal-receipt" hidden>
+    <div class="modal-box receipt-box">
+      <div class="receipt-popup-banner">
+        <h3>🎉 Transaksi Berhasil!</h3>
+        <p>Cetak struk untuk pelanggan?</p>
+      </div>
+
+      <div class="receipt-paper" id="receipt-paper-content">
+        <div class="receipt-header">
+          <div class="receipt-brand">macco</div>
+          <div class="receipt-sub">BY FAN</div>
+          <p class="receipt-address">Outlet Utama · Kasir 01</p>
+          <div class="receipt-divider">----------------------------------------</div>
+        </div>
+
+        <div class="receipt-info-rows">
+          <div class="r-row"><span>No Order:</span> <b id="r-order-num">#0000</b></div>
+          <div class="r-row"><span>Tanggal:</span> <span id="r-date">30/09/2026</span></div>
+          <div class="r-row"><span>Waktu:</span> <span id="r-time">13:38</span></div>
+          <div class="r-row"><span>Pembayaran:</span> <b id="r-payment">TUNAI</b></div>
+        </div>
+
+        <div class="receipt-divider">----------------------------------------</div>
+
+        <div class="receipt-items-table" id="r-items-list">
+          <!-- Items populated via JS -->
+        </div>
+
+        <div class="receipt-divider">----------------------------------------</div>
+
+        <div class="receipt-totals">
+          <div class="r-row"><span>Subtotal:</span> <b id="r-subtotal">Rp 0</b></div>
+          <div class="r-row" id="r-discount-row" hidden><span>Diskon Promo:</span> <b id="r-discount">− Rp 0</b></div>
+          <div class="r-row receipt-grand"><span>TOTAL:</span> <strong id="r-total">Rp 0</strong></div>
+          <div class="r-row" id="r-cash-row" hidden><span>Uang Diterima:</span> <b id="r-cash-received">Rp 0</b></div>
+          <div class="r-row" id="r-change-row" hidden><span>Kembalian:</span> <b id="r-cash-change">Rp 0</b></div>
+        </div>
+
+        <div class="receipt-divider">----------------------------------------</div>
+
+        <div class="receipt-footer-text">
+          <p>Terima Kasih Telah Berbelanja!</p>
+          <small>Macco by Fan — Kasir POS System</small>
+        </div>
+      </div>
+
+      <div class="modal-actions receipt-actions">
+        <button type="button" class="btn-secondary" id="close-modal-receipt">Tutup (Tanpa Cetak)</button>
+        <button type="button" class="btn-primary" id="btn-print-receipt">🖨️ Cetak Struk Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <div class="toast-icon">✓</div>
+    <div class="toast-body">
+      <b id="toast-title">Notifikasi</b>
+      <small id="toast-copy">Pesan informasi</small>
+    </div>
+  </div>
+
+  <!-- API Client — harus di-load SEBELUM kasir.js -->
+  <script src="api-client.js"></script>
+  <script src="kasir.js"></script>
+  <script src="macco-ai.js"></script>
+</body>
+
+</html>

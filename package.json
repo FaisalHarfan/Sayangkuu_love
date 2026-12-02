@@ -1,0 +1,39 @@
+{
+  "name": "macco-kasir",
+  "version": "1.0.0",
+  "description": "Macco by Fan — Multi-Bisnis POS & Rekap AI Backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "migrate": "node database/migrate.js",
+    "migrate:fresh": "node database/migrate.js --fresh",
+    "migrate:schema": "node database/migrate.js --schema",
+    "migrate:seed": "node database/migrate.js --seed",
+    "build:www": "node scripts/build-www.js",
+    "cap:sync": "node scripts/build-www.js && npx cap sync android"
+  },
+  "keywords": [
+    "kasir",
+    "pos",
+    "express",
+    "nodejs"
+  ],
+  "author": "Julius",
+  "license": "ISC",
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.3",
+    "morgan": "^1.10.0",
+    "mysql2": "^3.11.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.0.0",
+    "nodemon": "^3.1.4"
+  }
+}

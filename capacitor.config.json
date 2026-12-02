@@ -1,0 +1,9 @@
+{
+  "appId": "com.maccobyfan.kasir",
+  "appName": "Macco Kasir",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
+}

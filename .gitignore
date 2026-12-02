@@ -1,0 +1,9 @@
+node_modules/
+.env
+*.log
+www/
+android/build/
+android/app/build/
+android/capacitor-android/build/
+android/.gradle/
+*.apk
