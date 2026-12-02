@@ -27,38 +27,39 @@ INSERT IGNORE INTO categories (id, business_id, slug, name, sort_order) VALUES
 
 -- ── 4. PRODUCTS ───────────────────────────────────────────────
 -- MATCHA SERIES (business_id=1, category_id=1)
-INSERT IGNORE INTO products (id, business_id, category_id, sku, name, description, base_price, emoji, art_class, has_variant, sort_order) VALUES
-  ( 1, 1, 1, 'taro-matcha',     'Matcha Taro',              'Taro manis dengan sentuhan matcha',   18000, '🍠', 'matcha-bg', 1,  1),
-  ( 2, 1, 1, 'rv-cloud',        'Red Velvet Matcha',         'Red velvet creamy & matcha',          20000, '🧁', 'matcha-bg', 1,  2),
-  ( 3, 1, 1, 'orange-matcha',   'Orange Matcha',             'Kesegaran jeruk & matcha',            20500, '🍊', 'matcha-bg', 1,  3),
-  ( 4, 1, 1, 'honey-matcha',    'Matcha Honey',              'Matcha dengan madu murni',            17000, '🍯', 'matcha-bg', 1,  4),
-  ( 5, 1, 1, 'matcha-espresso', 'Matcha Espresso',           'Espresso shot & matcha',              17000, '☕', 'matcha-bg', 1,  5),
-  ( 6, 1, 1, 'matcha-yakult',   'Matcha Yakult',             'Matcha segar plus Yakult',            17000, '🥤', 'matcha-bg', 1,  6),
-  ( 7, 1, 1, 'matcha-oreo',     'Matcha Oreo',               'Crumbs Oreo manis & matcha',          17000, '🍪', 'matcha-bg', 1,  7),
-  ( 8, 1, 1, 'clear-matcha',    'Clear Matcha',              'Original matcha tanpa susu',          10000, '🍵', 'matcha-bg', 1,  8),
-  ( 9, 1, 1, 'matcha-latte',    'Matcha Latte',              'Classic creamy matcha latte',         15000, '🥛', 'matcha-bg', 1,  9),
-  (10, 1, 1, 'choco-matcha',    'Choco Matcha',              'Coklat premium & matcha',             17000, '🍫', 'matcha-bg', 1, 10),
-  (11, 1, 1, 'straw-matcha',    'Strawberry Cream Matcha',   'Krim stroberi & matcha',              17000, '🍓', 'matcha-bg', 1, 11),
-  (12, 1, 1, 'matcha-cookies',  'Matcha Cookies',            'Paduan cookies & matcha',             17000, '🍪', 'matcha-bg', 1, 12),
-  (13, 1, 1, 'matcha-cloud',    'Matcha Cloud',              'Matcha dengan foam lembut',           17000, '☁️', 'matcha-bg', 1, 13),
-  (14, 1, 1, 'matcha-cheese',   'Matcha Cheese',             'Matcha dengan cheese foam',           22500, '🧀', 'matcha-bg', 1, 14);
+INSERT IGNORE INTO products (id, business_id, category_id, sku, name, description, base_price, emoji, art_class, has_variant, is_active, sort_order) VALUES
+  ( 1, 1, 1, 'taro-matcha',     'Matcha Taro',              'Taro manis dengan sentuhan matcha',   18000, '🍠', 'matcha-bg', 1, 1,  1),
+  ( 2, 1, 1, 'rv-cloud',        'Red Velvet Matcha',         'Red velvet creamy & matcha',          20000, '🧁', 'matcha-bg', 1, 1,  2),
+  ( 3, 1, 1, 'orange-matcha',   'Orange Matcha',             'Kesegaran jeruk & matcha',            20500, '🍊', 'matcha-bg', 1, 0,  3),
+  ( 4, 1, 1, 'honey-matcha',    'Matcha Honey',              'Matcha dengan madu murni',            17000, '🍯', 'matcha-bg', 1, 1,  4),
+  ( 5, 1, 1, 'matcha-espresso', 'Matcha Espresso',           'Espresso shot & matcha',              17000, '☕', 'matcha-bg', 1, 1,  5),
+  ( 6, 1, 1, 'matcha-yakult',   'Matcha Yakult',             'Matcha segar plus Yakult',            17000, '🥤', 'matcha-bg', 1, 1,  6),
+  ( 7, 1, 1, 'matcha-oreo',     'Matcha Oreo',               'Crumbs Oreo manis & matcha',          17000, '🍪', 'matcha-bg', 1, 1,  7),
+  ( 8, 1, 1, 'clear-matcha',    'Clear Matcha',              'Original matcha tanpa susu',          10000, '🍵', 'matcha-bg', 1, 1,  8),
+  ( 9, 1, 1, 'matcha-latte',    'Matcha Latte',              'Classic creamy matcha latte',         15000, '🥛', 'matcha-bg', 1, 1,  9),
+  (10, 1, 1, 'choco-matcha',    'Choco Matcha',              'Coklat premium & matcha',             17000, '🍫', 'matcha-bg', 1, 1, 10),
+  (11, 1, 1, 'straw-matcha',    'Strawberry Cream Matcha',   'Krim stroberi & matcha',              17000, '🍓', 'matcha-bg', 1, 1, 11),
+  (12, 1, 1, 'matcha-cookies',  'Matcha Cookies',            'Paduan cookies & matcha',             17000, '🍪', 'matcha-bg', 1, 1, 12),
+  (13, 1, 1, 'matcha-cloud',    'Matcha Cloud',              'Matcha dengan foam lembut',           17000, '☁️', 'matcha-bg', 1, 1, 13),
+  (14, 1, 1, 'matcha-cheese',   'Matcha Cheese',             'Matcha dengan cheese foam',           22500, '🧀', 'matcha-bg', 1, 0, 14);
 
 -- COFFEE SERIES (business_id=1, category_id=2)
-INSERT IGNORE INTO products (id, business_id, category_id, sku, name, description, base_price, emoji, art_class, has_variant, sort_order) VALUES
-  (15, 1, 2, 'americano',          'Americano Coffe',       'Black coffee segar',               10000, '☕', 'drink-bg', 1, 1),
-  (16, 1, 2, 'berrycano',          'Berrycano',             'Americano dengan strawberry',      13000, '🍓', 'drink-bg', 1, 2),
-  (17, 1, 2, 'honey-americano',    'Honey Americano',       'Americano manis madu',             18500, '🍯', 'drink-bg', 1, 3),
-  (18, 1, 2, 'caramel-latte',      'Caramel Latte',         'Latte dengan saus karamel',        23500, '🍮', 'drink-bg', 1, 4),
-  (19, 1, 2, 'cappuccino',         'Cappuccino Coffee',     'Classic cappuccino',               18000, '☕', 'drink-bg', 1, 5),
-  (20, 1, 2, 'brown-sugar-coffee', 'Brown Sugar Coffee',    'Kopi dengan gula aren',            23500, '🧋', 'drink-bg', 1, 6),
-  (21, 1, 2, 'coffee-latte',       'Coffee Latte',          'Kopi susu lembut',                 15000, '🥛', 'drink-bg', 1, 7),
-  (22, 1, 2, 'spanish-latte',      'Spanish Latte',         'Kopi susu manis khas Spanyol',     20500, '☕', 'drink-bg', 1, 8);
+INSERT IGNORE INTO products (id, business_id, category_id, sku, name, description, base_price, emoji, art_class, has_variant, is_active, sort_order) VALUES
+  (15, 1, 2, 'americano',          'Americano Coffee',      'Black coffee segar',               10000, '☕', 'drink-bg', 1, 1, 1),
+  (16, 1, 2, 'berrycano',          'Berrycano',             'Americano dengan strawberry',      13000, '🍓', 'drink-bg', 1, 1, 2),
+  (17, 1, 2, 'honey-americano',    'Honey Americano',       'Americano manis madu',             18500, '🍯', 'drink-bg', 1, 1, 3),
+  (18, 1, 2, 'caramel-latte',      'Caramel Latte',         'Latte dengan saus karamel',        23500, '🍮', 'drink-bg', 1, 0, 4),
+  (19, 1, 2, 'cappuccino',         'Cappuccino Coffee',     'Classic cappuccino',               18000, '☕', 'drink-bg', 1, 1, 5),
+  (20, 1, 2, 'brown-sugar-coffee', 'Brown Sugar Coffee',    'Kopi dengan gula aren',            23500, '🧋', 'drink-bg', 1, 0, 6),
+  (21, 1, 2, 'coffee-latte',       'Coffee Latte',          'Kopi susu lembut',                 15000, '🥛', 'drink-bg', 1, 1, 7),
+  (22, 1, 2, 'spanish-latte',      'Spanish Latte',         'Kopi susu manis khas Spanyol',     15000, '☕', 'drink-bg', 1, 1, 8);
 
 -- MAC N CHEESE SERIES (business_id=2, category_id=3)
-INSERT IGNORE INTO products (id, business_id, category_id, sku, name, description, base_price, emoji, art_class, has_variant, sort_order) VALUES
-  (23, 2, 3, 'mac-chicken-fries', 'Mac + Fries + Chicken', 'Paket komplit macaroni',          20000, '🍗', 'macncheese-bg', 1, 1),
-  (24, 2, 3, 'mac-fries',         'Mac + French Fries',    'Macaroni dengan kentang goreng',   16000, '🍟', 'macncheese-bg', 1, 2),
-  (25, 2, 3, 'mac-chicken',       'Mac + Chicken',         'Macaroni dengan potongan ayam',    18000, '🍗', 'macncheese-bg', 1, 3);
+INSERT IGNORE INTO products (id, business_id, category_id, sku, name, description, base_price, emoji, art_class, has_variant, is_active, sort_order) VALUES
+  (23, 2, 3, 'mac-chicken-fries', 'Mac + Fries + Chicken', 'Paket komplit macaroni',                 20000, '🍗', 'macncheese-bg', 1, 1, 1),
+  (24, 2, 3, 'mac-fries',         'Mac + French Fries',    'Macaroni dengan kentang goreng',          16000, '🍟', 'macncheese-bg', 1, 1, 2),
+  (25, 2, 3, 'mac-chicken',       'Mac + Chicken',         'Macaroni dengan potongan ayam',           18000, '🍗', 'macncheese-bg', 1, 1, 3),
+  (28, 2, 3, 'mac-n-cheese',      'Mac N Cheese',          'Makaroni keju klasik tanpa topping',      10000, '🧀', 'macncheese-bg', 1, 1, 4);
 
 -- ── 5. PRODUCT_VARIANTS ───────────────────────────────────────
 -- [FIX-8] Gunakan id eksplisit + INSERT IGNORE agar idempotent
@@ -98,7 +99,8 @@ INSERT IGNORE INTO product_variants (id, product_id, sku, variant_name, price, p
 INSERT IGNORE INTO product_variants (id, product_id, sku, variant_name, price, price_addon) VALUES
   (23, 23, 'mac-chicken-fries-large', 'Large', 30000, 10000),
   (24, 24, 'mac-fries-large',         'Large', 26000, 10000),
-  (25, 25, 'mac-chicken-large',       'Large', 28000, 10000);
+  (25, 25, 'mac-chicken-large',       'Large', 28000, 10000),
+  (26, 28, 'mac-n-cheese-large',      'Large', 20000, 10000);
 
 -- ── 6. KAS_SALDO (Saldo Awal) ─────────────────────────────────
 INSERT IGNORE INTO kas_saldo (id, business_id, balance) VALUES
