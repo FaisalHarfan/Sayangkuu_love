@@ -1955,6 +1955,49 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   if (btnCloseCart) btnCloseCart.addEventListener('click', closeMobileOverlays);
 
+  // Macco AI Collapsible History Drawer & Quick New Chat
+  const aiLayout = document.querySelector('#ai-chat-layout');
+  const aiSidebar = document.querySelector('#ai-chat-sidebar');
+  const aiBackdrop = document.querySelector('#ai-sidebar-backdrop');
+  const btnAiToggle = document.querySelector('#btn-ai-history-toggle');
+  const btnAiClose = document.querySelector('#btn-close-ai-sidebar');
+  const btnAiQuickNew = document.querySelector('#btn-ai-quick-new');
+  const aiBtnNewChat = document.querySelector('#btn-new-chat');
+  const aiSessionsList = document.querySelector('#chat-sessions-list');
+
+  const closeAiDrawer = () => {
+    if (aiSidebar) aiSidebar.classList.remove('mobile-open');
+    if (aiBackdrop) { aiBackdrop.classList.remove('active'); aiBackdrop.hidden = true; }
+  };
+
+  if (btnAiToggle) {
+    btnAiToggle.addEventListener('click', () => {
+      if (window.innerWidth <= 1024) {
+        const willOpen = aiSidebar && !aiSidebar.classList.contains('mobile-open');
+        if (aiSidebar) aiSidebar.classList.toggle('mobile-open', !!willOpen);
+        if (aiBackdrop) {
+          aiBackdrop.hidden = !willOpen;
+          aiBackdrop.classList.toggle('active', !!willOpen);
+        }
+      } else if (aiLayout) {
+        aiLayout.classList.toggle('desktop-collapsed');
+      }
+    });
+  }
+  if (btnAiClose) btnAiClose.addEventListener('click', closeAiDrawer);
+  if (aiBackdrop) aiBackdrop.addEventListener('click', closeAiDrawer);
+  if (btnAiQuickNew && aiBtnNewChat) {
+    btnAiQuickNew.addEventListener('click', () => {
+      closeAiDrawer();
+      aiBtnNewChat.click();
+    });
+  }
+  if (aiSessionsList) {
+    aiSessionsList.addEventListener('click', () => {
+      if (window.innerWidth <= 1024) closeAiDrawer();
+    });
+  }
+
   // Business Selector in Topbar
   const bizSelect = document.querySelector('#biz-filter-select');
   if (bizSelect) {

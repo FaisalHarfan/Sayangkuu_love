@@ -267,10 +267,14 @@
 
       <!-- VIEW 2: CONVERSATIONAL AI BOT ASSISTANT (#ai-bot) -->
       <section class="view-section" id="view-ai-bot" hidden>
-        <div class="ai-chat-layout">
+        <div class="ai-chat-layout" id="ai-chat-layout">
 
           <!-- Left Sidebar for Chat Sessions & New Chat Button -->
-          <aside class="ai-chat-sidebar">
+          <aside class="ai-chat-sidebar" id="ai-chat-sidebar">
+            <div class="ai-sidebar-mobile-head">
+              <span>Riwayat Macco AI</span>
+              <button type="button" class="mobile-drawer-close" id="btn-close-ai-sidebar" aria-label="Tutup Riwayat AI">&times;</button>
+            </div>
             <button type="button" class="btn-new-chat" id="btn-new-chat">
               <span class="plus-icon">+</span>
               <span>New</span>
@@ -289,7 +293,20 @@
           </aside>
 
           <!-- Main Chat Panel -->
-          <div class="ai-chat-main">
+          <div class="ai-chat-main" id="ai-chat-main">
+            <div class="ai-main-toolbar">
+              <button type="button" class="ai-toolbar-btn" id="btn-ai-history-toggle" title="Buka/Tutup Riwayat Chat" aria-label="Riwayat Chat AI">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                  <line x1="3" y1="6" x2="21" y2="6"></line>
+                  <line x1="3" y1="12" x2="17" y2="12"></line>
+                  <line x1="3" y1="18" x2="13" y2="18"></line>
+                </svg>
+                <span>Riwayat</span>
+              </button>
+              <button type="button" class="ai-toolbar-btn ai-toolbar-new" id="btn-ai-quick-new" title="Chat Baru" aria-label="Chat Baru">
+                <span>+ Chat Baru</span>
+              </button>
+            </div>
             <!-- Chat Messages Container -->
             <div class="ai-chat-thread" id="ai-chat-thread">
               <!-- Messages rendered dynamically based on active session -->
@@ -339,8 +356,7 @@
               </div>
             </div>
           </div>
-
-
+          <div class="ai-sidebar-backdrop" id="ai-sidebar-backdrop" hidden></div>
         </div>
       </section>
 
