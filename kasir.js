@@ -1454,7 +1454,14 @@ function updateHistoryView() {
       const bizLabel = tx.matchaRev && tx.macRev ? 'Multi Bisnis' : (tx.matchaRev ? 'Matcha' : 'Mac N Cheese');
       const bizClass = tx.matchaRev && tx.macRev ? 'multi' : (tx.matchaRev ? 'matcha' : 'mac');
       html += `
-        <div class="transaction-row">
+        <div class="transaction-row" data-order-row="${tx.orderNum}">
+          <span class="hist-mob-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+              <circle cx="12" cy="12" r="2"></circle>
+              <path d="M6 12h.01M18 12h.01"></path>
+            </svg>
+          </span>
           <b class="trx-order-num">${tx.orderNum}</b>
           <span><span class="hist-biz-pill ${bizClass}">${bizLabel}</span></span>
           <span class="hist-time">${tx.time}</span>
@@ -1471,8 +1478,16 @@ function updateHistoryView() {
 
   container.innerHTML = html;
 
+  container.querySelectorAll('.transaction-row[data-order-row]').forEach(row => {
+    row.addEventListener('click', () => {
+      const tx = appData.salesHistory.find(t => t.orderNum === row.dataset.orderRow);
+      if (tx) openReceiptModal(tx);
+    });
+  });
+
   container.querySelectorAll('[data-view-receipt]').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
       const tx = appData.salesHistory.find(t => t.orderNum === btn.dataset.viewReceipt);
       if (tx) openReceiptModal(tx);
     });

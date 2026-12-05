@@ -3234,6 +3234,10 @@ textarea:focus-visible {
   overflow: hidden;
 }
 
+.hist-mob-icon {
+  display: none;
+}
+
 .mobile-menu-btn,
 .sidebar-mobile-head,
 .mobile-cart-close,
@@ -3729,31 +3733,31 @@ textarea:focus-visible {
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 8px;
-    background: #f1f5f9 !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 10px !important;
-    padding: 9px 12px !important;
-    margin: 16px 0 10px !important;
+    gap: 6px;
+    background: transparent !important;
+    border: 0 !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    border-radius: 0 !important;
+    padding: 12px 2px 6px !important;
+    margin: 8px 0 0 !important;
   }
 
   .history-date-divider .date-badge {
     font-size: 12.5px;
-    font-weight: 800;
-    color: var(--ink-heading);
+    font-weight: 700;
+    color: #0f766e;
   }
 
   .history-date-divider .date-summary {
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
-    color: var(--ink-body);
-    background: #ffffff;
-    padding: 3px 10px;
-    border-radius: 999px;
-    border: 1px solid #e2e8f0;
+    color: var(--ink-muted);
+    background: transparent;
+    padding: 0;
+    border: 0;
   }
 
-  /* Responsive Card-Table fallback for Mobile */
+  /* Responsive Compact List for Mobile Receipts (tap row to open detail & print) */
   .transaction-row.table-head,
   .weekly-row.table-head,
   .loan-row.table-head,
@@ -3768,103 +3772,87 @@ textarea:focus-visible {
   }
 
   .transaction-row {
-    grid-template-columns: auto 1fr auto !important;
-    row-gap: 8px !important;
-    column-gap: 0 !important;
-    padding: 14px !important;
-    margin-bottom: 10px !important;
-    background: #ffffff;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 12px;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    display: grid !important;
+    grid-template-columns: 34px 1fr auto !important;
+    row-gap: 3px !important;
+    column-gap: 10px !important;
+    padding: 11px 4px !important;
+    margin-bottom: 0 !important;
+    background: transparent;
+    border: 0 !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    border-radius: 0;
+    box-shadow: none;
     align-items: center;
+    cursor: pointer;
+    transition: background 0.12s ease;
   }
 
-  .transaction-row > .trx-order-num {
-    grid-column: 1 / 3;
-    grid-row: 1;
-    font-size: 13.5px;
-    font-weight: 800;
-    color: var(--ink-heading);
-    letter-spacing: -0.01em;
+  .transaction-row:active {
+    background: #f8fafc;
   }
 
-  .transaction-row > :nth-child(2) {
-    grid-column: 3;
-    grid-row: 1;
-    justify-self: end;
-  }
-
-  .transaction-row > .hist-time {
+  .transaction-row > .hist-mob-icon {
+    display: flex !important;
     grid-column: 1;
-    grid-row: 2;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--ink-muted);
-    padding-right: 10px;
-  }
-
-  .transaction-row > :nth-child(4) {
-    grid-column: 2 / 4;
-    grid-row: 2;
-    justify-self: start;
-  }
-
-  .transaction-row .hist-pay-pill {
-    background: #eef2ff;
-    color: #3730a3;
-    border: 1px solid #c7d2fe;
-    font-weight: 700;
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 6px;
-  }
-
-  .transaction-row > .hist-items {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.45;
-    color: var(--ink-heading);
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: unset !important;
-    padding: 2px 0 4px;
+    grid-row: 1 / 3;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    color: #475569;
+    align-items: center;
+    justify-content: center;
   }
 
   .transaction-row > .hist-total {
-    grid-column: 1 / 3;
-    grid-row: 4;
+    grid-column: 2;
+    grid-row: 1;
     text-align: left !important;
-    font-size: 15.5px;
-    font-weight: 800;
-    color: var(--ink-heading);
-    padding-top: 10px;
-    border-top: 1px solid #eef2f6;
-    align-self: stretch;
-    display: flex;
-    align-items: center;
-  }
-
-  .transaction-row > :nth-child(7) {
-    grid-column: 3;
-    grid-row: 4;
-    justify-self: stretch;
-    padding-top: 10px;
-    border-top: 1px solid #eef2f6;
-    text-align: right;
-  }
-
-  .transaction-row .hist-btn {
-    background: var(--matcha-green);
-    color: #ffffff;
-    border: 0;
-    border-radius: 8px;
-    padding: 8px 14px;
-    font-size: 12px;
+    font-size: 14.5px;
     font-weight: 700;
-    min-height: 36px;
+    color: var(--ink-heading);
+    padding: 0;
+    border: 0;
+  }
+
+  .transaction-row > .trx-order-num {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    letter-spacing: 0;
+  }
+
+  .transaction-row > .hist-time {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    padding: 0;
+  }
+
+  .transaction-row > :nth-child(5) {
+    display: none !important;
+  }
+
+  .transaction-row > :nth-child(3) {
+    grid-column: 3;
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  .transaction-row .hist-biz-pill {
+    font-size: 10px;
+    padding: 1px 7px;
+  }
+
+  .transaction-row > .hist-items,
+  .transaction-row > :nth-child(8) {
+    display: none !important;
   }
 
   .weekly-row,
