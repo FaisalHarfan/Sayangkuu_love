@@ -129,13 +129,14 @@ async function requireAuth(req, res, next) {
     }
 
     const [[user]] = await pool.query(
-      'SELECT id, name, email, role, avatar_initials, is_active FROM users WHERE id = ? LIMIT 1',
+      "SELECT id, name, email, role, avatar_initials, is_active, (pin_hash IS NOT NULL AND pin_hash <> '') AS has_pin FROM users WHERE id = ? LIMIT 1",
       [decoded.sub]
     );
     if (!user || !user.is_active) {
       return res.status(401).json({ success: false, message: 'Akun pengguna tidak ditemukan atau nonaktif.' });
     }
 
+    user.has_pin = Boolean(user.has_pin);
     user.business_ids = await getUserBusinessIds(user.id);
     req.user = user;
     req.auth = { jti: decoded.jti || null, exp: decoded.exp || null, token };

@@ -94,6 +94,47 @@
     </div>
   </div>
 
+  <!-- QUICK PIN LOCK SCREEN -->
+  <div class="auth-screen pin-screen" id="pin-lock-screen" hidden>
+    <div class="auth-card pin-card">
+      <div class="pin-user-header">
+        <span class="avatar pin-avatar" id="pin-user-initials">FH</span>
+        <h2 id="pin-user-name">Faisal Harfan</h2>
+        <p id="pin-user-subtitle">Masukkan 6 digit PIN cepat</p>
+      </div>
+
+      <div class="pin-dots-row" id="pin-dots-row" aria-label="6 digit PIN">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+
+      <div class="auth-error" id="pin-error" hidden></div>
+
+      <div class="pin-keypad" id="pin-keypad">
+        <button type="button" class="pin-key" data-pin-key="1">1</button>
+        <button type="button" class="pin-key" data-pin-key="2">2</button>
+        <button type="button" class="pin-key" data-pin-key="3">3</button>
+        <button type="button" class="pin-key" data-pin-key="4">4</button>
+        <button type="button" class="pin-key" data-pin-key="5">5</button>
+        <button type="button" class="pin-key" data-pin-key="6">6</button>
+        <button type="button" class="pin-key" data-pin-key="7">7</button>
+        <button type="button" class="pin-key" data-pin-key="8">8</button>
+        <button type="button" class="pin-key" data-pin-key="9">9</button>
+        <button type="button" class="pin-key pin-key-fn" data-pin-key="clear">C</button>
+        <button type="button" class="pin-key" data-pin-key="0">0</button>
+        <button type="button" class="pin-key pin-key-fn" data-pin-key="back">⌫</button>
+      </div>
+
+      <button type="button" class="pin-switch-btn" id="btn-pin-use-password">
+        Masuk pakai Password / Ganti Akun
+      </button>
+    </div>
+  </div>
+
   <div class="pos-app" id="pos-app" hidden>
     <!-- Global Full-Width Top Header -->
     <header class="app-topbar">
@@ -141,6 +182,8 @@
               <div class="profile-dd-head">
                 <b id="dropdown-user-name">Faisal Harfan</b>
               </div>
+              <button type="button" class="profile-dd-item" id="btn-open-pin-setup">Atur / Ganti PIN (6 Digit)</button>
+              <button type="button" class="profile-dd-item" id="btn-lock-pin" hidden>Kunci Layar (PIN)</button>
               <button type="button" class="profile-dd-logout" id="btn-logout">Keluar (Logout)</button>
             </div>
           </div>
@@ -188,6 +231,10 @@
             <b id="sidebar-user-name">Faisal Harfan</b>
             <small id="sidebar-user-role">Owner · Aktif</small>
           </div>
+        </div>
+        <div class="sidebar-footer-actions">
+          <button type="button" class="sidebar-pin-btn" id="btn-sidebar-pin-setup">Atur PIN</button>
+          <button type="button" class="sidebar-pin-btn" id="btn-sidebar-lock-pin" hidden>Kunci</button>
         </div>
         <button type="button" class="sidebar-logout-btn" id="btn-sidebar-logout">Keluar (Logout)</button>
       </div>
@@ -802,6 +849,40 @@
         <b class="mobile-cart-total" id="mobile-cart-total">Rp 0</b>
       </div>
       <button type="button" class="mobile-cart-open-btn" id="btn-open-cart-mobile">Lihat Keranjang</button>
+    </div>
+  </div>
+
+  <!-- MODAL SETUP PIN CEPAT (6 DIGIT) -->
+  <div class="modal-overlay" id="modal-setup-pin" hidden>
+    <div class="modal-box pay-modal-box" style="max-width:380px;">
+      <div class="modal-head pay-modal-head">
+        <div class="modal-brand-wrap">
+          <div class="modal-brand-icon">m</div>
+          <div class="modal-brand-text">
+            <span class="modal-brand-sub">keamanan cepat</span>
+            <h3>Buat PIN Masuk (6 Digit)</h3>
+          </div>
+        </div>
+        <button type="button" class="modal-close" id="close-modal-setup-pin" aria-label="Tutup">&times;</button>
+      </div>
+      <p style="font-size:12px; color:var(--ink-muted); margin-bottom:12px;">
+        Setelah PIN dibuat, saat membuka aplikasi lagi kamu cukup masukkan 6 digit PIN tanpa perlu ketik email & password.
+      </p>
+      <form id="form-setup-pin">
+        <div class="form-group">
+          <label for="setup-pin-input">PIN Baru (6 Angka)</label>
+          <input type="password" id="setup-pin-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Contoh: 123456" required style="letter-spacing:0.3em; font-size:18px; font-weight:700; text-align:center;">
+        </div>
+        <div class="form-group">
+          <label for="setup-pin-confirm">Ulangi PIN (Verifikasi)</label>
+          <input type="password" id="setup-pin-confirm" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Ketik ulang 6 angka" required style="letter-spacing:0.3em; font-size:18px; font-weight:700; text-align:center;">
+        </div>
+        <div class="auth-error" id="setup-pin-error" hidden></div>
+        <div class="modal-actions pay-modal-actions" style="margin-top:12px;">
+          <button type="button" class="btn-secondary" id="btn-skip-pin-setup">Nanti Saja</button>
+          <button type="submit" class="btn-primary" id="btn-save-pin">Simpan PIN</button>
+        </div>
+      </form>
     </div>
   </div>
 

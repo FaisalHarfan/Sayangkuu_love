@@ -1590,7 +1590,33 @@ function showToast(title, copy) {
 
 // ── AUTH SESSION & LOGIN/REGISTER CONTROLLER ───────────────────────────────
 const AUTH_SESSION_KEY = 'macco_auth_user_v1';
+const AUTH_REMEMBER_KEY = 'macco_remembered_user_v1';
+const PIN_TAB_UNLOCKED_KEY = 'macco_pin_unlocked_tab';
 const AUTH_LOCAL_USERS_KEY = 'macco_auth_users_v1';
+
+function getRememberedUser() {
+  try {
+    const raw = localStorage.getItem(AUTH_REMEMBER_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) { return null; }
+}
+
+function setRememberedUser(user) {
+  try {
+    if (!user) {
+      localStorage.removeItem(AUTH_REMEMBER_KEY);
+      return;
+    }
+    const init = user.avatar_initials || makeAuthInitials(user.name);
+    localStorage.setItem(AUTH_REMEMBER_KEY, JSON.stringify({
+      id: user.id,
+      name: user.name,
+      avatar_initials: init,
+      role: user.role,
+      has_pin: Boolean(user.has_pin)
+    }));
+  } catch (_) {}
+}
 
 function getActiveAuthUser() {
   try {
@@ -1620,8 +1646,38 @@ async function hashLocalPassword(pw, salt) {
   return (h >>> 0).toString(16);
 }
 
+function showPinLockScreen(remUser) {
+  const authScreen = document.querySelector('#auth-screen');
+  const pinScreen = document.querySelector('#pin-lock-screen');
+  const posApp = document.querySelector('#pos-app');
+  if (authScreen) authScreen.hidden = true;
+  if (posApp) posApp.hidden = true;
+  if (pinScreen) pinScreen.hidden = false;
+
+  const elPinInit = document.querySelector('#pin-user-initials');
+  const elPinName = document.querySelector('#pin-user-name');
+  const elPinErr = document.querySelector('#pin-error');
+  if (elPinInit && remUser) elPinInit.textContent = remUser.avatar_initials || makeAuthInitials(remUser.name);
+  if (elPinName && remUser) elPinName.textContent = remUser.name || 'Kasir';
+  if (elPinErr) elPinErr.hidden = true;
+  if (typeof window._resetPinInput === 'function') window._resetPinInput();
+}
+
+function openPinSetupModal() {
+  const modal = document.querySelector('#modal-setup-pin');
+  const p1 = document.querySelector('#setup-pin-input');
+  const p2 = document.querySelector('#setup-pin-confirm');
+  const err = document.querySelector('#setup-pin-error');
+  if (p1) p1.value = '';
+  if (p2) p2.value = '';
+  if (err) err.hidden = true;
+  if (modal) modal.hidden = false;
+  if (p1) setTimeout(() => p1.focus(), 60);
+}
+
 function applyAuthSession(user, token) {
   const authScreen = document.querySelector('#auth-screen');
+  const pinScreen = document.querySelector('#pin-lock-screen');
   const posApp = document.querySelector('#pos-app');
   if (token) {
     if (typeof window.setAuthToken === 'function') window.setAuthToken(token);
@@ -1631,13 +1687,18 @@ function applyAuthSession(user, token) {
     localStorage.removeItem(AUTH_SESSION_KEY);
     if (typeof window.setAuthToken === 'function') window.setAuthToken('');
     else localStorage.removeItem('macco_auth_token_v1');
+    try { sessionStorage.removeItem(PIN_TAB_UNLOCKED_KEY); } catch (_) {}
     _apiBootstrapped = false;
+    if (pinScreen) pinScreen.hidden = true;
     if (authScreen) authScreen.hidden = false;
     if (posApp) posApp.hidden = true;
     return;
   }
   localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(user));
+  setRememberedUser(user);
+  try { sessionStorage.setItem(PIN_TAB_UNLOCKED_KEY, '1'); } catch (_) {}
   if (authScreen) authScreen.hidden = true;
+  if (pinScreen) pinScreen.hidden = true;
   if (posApp) posApp.hidden = false;
 
   const init = user.avatar_initials || makeAuthInitials(user.name);
@@ -1658,6 +1719,16 @@ function applyAuthSession(user, token) {
   if (sbName) sbName.textContent = user.name;
   if (sbRole) sbRole.textContent = roleLabel;
 
+  const hasPin = Boolean(user.has_pin);
+  const btnLock = document.querySelector('#btn-lock-pin');
+  const btnSbLock = document.querySelector('#btn-sidebar-lock-pin');
+  const btnPinSetup = document.querySelector('#btn-open-pin-setup');
+  const btnSbPinSetup = document.querySelector('#btn-sidebar-pin-setup');
+  if (btnLock) btnLock.hidden = !hasPin;
+  if (btnSbLock) btnSbLock.hidden = !hasPin;
+  if (btnPinSetup) btnPinSetup.textContent = hasPin ? 'Ganti PIN (6 Digit)' : 'Buat PIN Cepat (6 Digit)';
+  if (btnSbPinSetup) btnSbPinSetup.textContent = hasPin ? 'Ganti PIN' : 'Buat PIN';
+
   const ownerAllowed = isOwnerUser(user);
   document.querySelectorAll('.side-link[data-owner-only="true"]').forEach(link => {
     link.hidden = !ownerAllowed;
@@ -1672,6 +1743,18 @@ function applyAuthSession(user, token) {
 }
 
 window.handleAuthExpired = function (msg) {
+  const rem = getRememberedUser();
+  if (rem && rem.has_pin) {
+    if (typeof window.setAuthToken === 'function') window.setAuthToken('');
+    try { sessionStorage.removeItem(PIN_TAB_UNLOCKED_KEY); } catch (_) {}
+    showPinLockScreen(rem);
+    const pinErr = document.querySelector('#pin-error');
+    if (pinErr) {
+      pinErr.textContent = msg || 'Sesi berakhir. Masukkan PIN untuk lanjut.';
+      pinErr.hidden = false;
+    }
+    return;
+  }
   applyAuthSession(null);
   const errBox = document.querySelector('#login-error');
   if (errBox) {
@@ -1695,27 +1778,38 @@ async function runApiBootstrapAfterAuth() {
 
 // Event Listeners Initialization
 document.addEventListener('DOMContentLoaded', async () => {
-  // ── Auth Gate Setup (verifikasi JWT via /api/auth/me) ──
+  // ── Auth & PIN Gate Setup ──
+  const rememberedUser = getRememberedUser();
+  let tabUnlocked = false;
+  try { tabUnlocked = sessionStorage.getItem(PIN_TAB_UNLOCKED_KEY) === '1'; } catch (_) {}
+
   const storedToken = typeof window.getAuthToken === 'function'
     ? window.getAuthToken()
     : (localStorage.getItem('macco_auth_token_v1') || '');
 
-  if (storedToken && typeof apiCall === 'function') {
+  if (rememberedUser && rememberedUser.has_pin && !tabUnlocked) {
+    // Pengguna sudah pernah login & punya PIN: langsung tampilkan layar PIN cepat
+    showPinLockScreen(rememberedUser);
+  } else if (storedToken && typeof apiCall === 'function') {
     try {
       const meRes = await apiCall('GET', '/auth/me');
       if (meRes && meRes.success && meRes.data) {
         applyAuthSession(meRes.data);
+      } else if (rememberedUser && rememberedUser.has_pin) {
+        showPinLockScreen(rememberedUser);
       } else {
         applyAuthSession(null);
       }
     } catch (e) {
       if (e.statusCode === 401 || e.statusCode === 403) {
-        applyAuthSession(null);
+        if (rememberedUser && rememberedUser.has_pin) showPinLockScreen(rememberedUser);
+        else applyAuthSession(null);
       } else {
-        // Server/DB sedang tidak terjangkau; tampilkan sesi cached jika ada
         applyAuthSession(getActiveAuthUser());
       }
     }
+  } else if (rememberedUser && rememberedUser.has_pin) {
+    showPinLockScreen(rememberedUser);
   } else {
     applyAuthSession(null);
   }
@@ -1780,6 +1874,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (res.ok && json.success && json.data && json.data.token && json.data.user) {
           applyAuthSession(json.data.user, json.data.token);
           await runApiBootstrapAfterAuth();
+          if (!json.data.user.has_pin) openPinSetupModal();
           return;
         }
         if (errBox) {
@@ -1850,6 +1945,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           applyAuthSession(json.data.user, json.data.token);
           await runApiBootstrapAfterAuth();
           showToast('Akun Terdaftar', `Selamat datang, ${json.data.user.name}!`);
+          if (!json.data.user.has_pin) openPinSetupModal();
           return;
         }
         if (errBox) {
@@ -1870,18 +1966,34 @@ document.addEventListener('DOMContentLoaded', async () => {
   const profileMenu = document.querySelector('#cashier-profile-menu');
   const logoutBtn = document.querySelector('#btn-logout');
   const sidebarLogoutBtn = document.querySelector('#btn-sidebar-logout');
+  const closeMenus = () => {
+    if (profileMenu) profileMenu.hidden = true;
+    const sb = document.querySelector('#app-sidebar');
+    const bd = document.querySelector('#mobile-nav-backdrop');
+    if (sb) sb.classList.remove('mobile-open');
+    if (bd) { bd.classList.remove('active'); bd.hidden = true; }
+  };
+
   const performLogout = async () => {
     try {
       if (typeof apiCall === 'function' && typeof window.getAuthToken === 'function' && window.getAuthToken()) {
         await apiCall('POST', '/auth/logout');
       }
     } catch (_) {}
-    if (profileMenu) profileMenu.hidden = true;
-    const sb = document.querySelector('#app-sidebar');
-    const bd = document.querySelector('#mobile-nav-backdrop');
-    if (sb) sb.classList.remove('mobile-open');
-    if (bd) { bd.classList.remove('active'); bd.hidden = true; }
+    closeMenus();
+    setRememberedUser(null);
     applyAuthSession(null);
+  };
+
+  const lockScreenWithPin = () => {
+    closeMenus();
+    const rem = getRememberedUser() || getActiveAuthUser();
+    if (rem && rem.has_pin) {
+      try { sessionStorage.removeItem(PIN_TAB_UNLOCKED_KEY); } catch (_) {}
+      showPinLockScreen(rem);
+    } else {
+      openPinSetupModal();
+    }
   };
 
   if (profileBtn && profileMenu) {
@@ -1900,6 +2012,161 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (logoutBtn) logoutBtn.addEventListener('click', performLogout);
   if (sidebarLogoutBtn) sidebarLogoutBtn.addEventListener('click', performLogout);
 
+  const btnOpenPinSetup = document.querySelector('#btn-open-pin-setup');
+  const btnSidebarPinSetup = document.querySelector('#btn-sidebar-pin-setup');
+  const btnLockPin = document.querySelector('#btn-lock-pin');
+  const btnSidebarLockPin = document.querySelector('#btn-sidebar-lock-pin');
+  if (btnOpenPinSetup) btnOpenPinSetup.addEventListener('click', () => { closeMenus(); openPinSetupModal(); });
+  if (btnSidebarPinSetup) btnSidebarPinSetup.addEventListener('click', () => { closeMenus(); openPinSetupModal(); });
+  if (btnLockPin) btnLockPin.addEventListener('click', lockScreenWithPin);
+  if (btnSidebarLockPin) btnSidebarLockPin.addEventListener('click', lockScreenWithPin);
+
+  // ── Setup PIN Modal (6 Digit) ──
+  const modalSetupPin = document.querySelector('#modal-setup-pin');
+  const closeSetupPin = () => { if (modalSetupPin) modalSetupPin.hidden = true; };
+  const btnClosePinModal = document.querySelector('#close-modal-setup-pin');
+  const btnSkipPinModal = document.querySelector('#btn-skip-pin-setup');
+  if (btnClosePinModal) btnClosePinModal.addEventListener('click', closeSetupPin);
+  if (btnSkipPinModal) btnSkipPinModal.addEventListener('click', closeSetupPin);
+
+  const formSetupPin = document.querySelector('#form-setup-pin');
+  if (formSetupPin) {
+    formSetupPin.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.querySelector('#setup-pin-error');
+      if (errEl) errEl.hidden = true;
+      const pin = (document.querySelector('#setup-pin-input')?.value || '').trim();
+      const confirm_pin = (document.querySelector('#setup-pin-confirm')?.value || '').trim();
+
+      if (!/^\d{6}$/.test(pin)) {
+        if (errEl) { errEl.textContent = 'PIN harus 6 digit angka.'; errEl.hidden = false; }
+        return;
+      }
+      if (pin !== confirm_pin) {
+        if (errEl) { errEl.textContent = 'Konfirmasi PIN tidak cocok.'; errEl.hidden = false; }
+        return;
+      }
+      try {
+        await apiCall('POST', '/auth/pin', { pin, confirm_pin });
+        const cur = getActiveAuthUser();
+        if (cur) {
+          cur.has_pin = true;
+          applyAuthSession(cur);
+        }
+        closeSetupPin();
+        showToast('PIN Aktif ✅', 'Lain kali buka aplikasi cukup masukkan 6 digit PIN ini.');
+      } catch (err) {
+        if (errEl) { errEl.textContent = err.message || 'Gagal menyimpan PIN.'; errEl.hidden = false; }
+      }
+    });
+  }
+
+  // ── PIN Keypad Unlock Flow ──
+  let pinBuffer = '';
+  let pinSubmitting = false;
+  const pinDots = document.querySelectorAll('#pin-dots-row .pin-dot');
+  const pinErrBox = document.querySelector('#pin-error');
+  const pinScreenEl = document.querySelector('#pin-lock-screen');
+
+  const renderPinDots = () => {
+    pinDots.forEach((dot, idx) => {
+      dot.classList.toggle('filled', idx < pinBuffer.length);
+    });
+  };
+  window._resetPinInput = () => {
+    pinBuffer = '';
+    pinSubmitting = false;
+    renderPinDots();
+  };
+
+  const submitPinLogin = async (pinCode) => {
+    if (pinSubmitting) return;
+    const rem = getRememberedUser();
+    if (!rem || !rem.id) {
+      applyAuthSession(null);
+      return;
+    }
+    pinSubmitting = true;
+    if (pinErrBox) pinErrBox.hidden = true;
+    try {
+      const apiBase = typeof window.getApiBase === 'function' ? window.getApiBase() : '/api';
+      const res = await fetch(`${apiBase}/auth/pin-login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: rem.id, pin: pinCode })
+      });
+      const json = await res.json();
+      if (res.ok && json.success && json.data && json.data.token && json.data.user) {
+        pinBuffer = '';
+        pinSubmitting = false;
+        renderPinDots();
+        applyAuthSession(json.data.user, json.data.token);
+        await runApiBootstrapAfterAuth();
+        showToast('Berhasil Masuk', `Selamat datang kembali, ${json.data.user.name}!`);
+        return;
+      }
+      if (pinErrBox) {
+        pinErrBox.textContent = json.message || 'PIN salah. Coba lagi.';
+        pinErrBox.hidden = false;
+      }
+    } catch (_) {
+      if (pinErrBox) {
+        pinErrBox.textContent = 'Tidak dapat terhubung ke server. Pastikan koneksi & server aktif.';
+        pinErrBox.hidden = false;
+      }
+    }
+    pinBuffer = '';
+    pinSubmitting = false;
+    renderPinDots();
+  };
+
+  const handlePinKey = (key) => {
+    if (pinSubmitting) return;
+    if (pinErrBox) pinErrBox.hidden = true;
+    if (key === 'clear') {
+      pinBuffer = '';
+      renderPinDots();
+      return;
+    }
+    if (key === 'back') {
+      pinBuffer = pinBuffer.slice(0, -1);
+      renderPinDots();
+      return;
+    }
+    if (/^\d$/.test(key) && pinBuffer.length < 6) {
+      pinBuffer += key;
+      renderPinDots();
+      if (pinBuffer.length === 6) {
+        submitPinLogin(pinBuffer);
+      }
+    }
+  };
+
+  document.querySelectorAll('#pin-keypad [data-pin-key]').forEach(btn => {
+    btn.addEventListener('click', () => handlePinKey(btn.dataset.pinKey));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!pinScreenEl || pinScreenEl.hidden) return;
+    if (/^\d$/.test(e.key)) {
+      e.preventDefault();
+      handlePinKey(e.key);
+    } else if (e.key === 'Backspace') {
+      e.preventDefault();
+      handlePinKey('back');
+    } else if (e.key === 'Escape') {
+      handlePinKey('clear');
+    }
+  });
+
+  const btnPinUsePassword = document.querySelector('#btn-pin-use-password');
+  if (btnPinUsePassword) {
+    btnPinUsePassword.addEventListener('click', () => {
+      setRememberedUser(null);
+      applyAuthSession(null);
+    });
+  }
+
   // ── Live Date Pill di Topbar ──
   const updateTopbarDate = () => {
     const el = document.querySelector('#topbar-date');
@@ -1917,8 +2184,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const initialHash = window.location.hash.replace('#', '');
   showView(initialHash || posState.activeView);
 
-  // ── Bootstrap dari API hanya jika sudah login (punya token) ──
-  if (typeof window.getAuthToken === 'function' && window.getAuthToken()) {
+  // ── Bootstrap dari API hanya jika sudah login & tidak terkunci PIN ──
+  const isLockedScreen = pinScreenEl && !pinScreenEl.hidden;
+  if (!isLockedScreen && typeof window.getAuthToken === 'function' && window.getAuthToken()) {
     await runApiBootstrapAfterAuth();
   }
 

@@ -114,6 +114,7 @@ router.post('/register', authRateLimiter, async (req, res, next) => {
       'SELECT id, name, email, role, avatar_initials, is_active FROM users WHERE id = ?',
       [userId]
     );
+    user.has_pin = false;
     user.business_ids = await getUserBusinessIds(user.id);
 
     const { token, expiresIn } = signAuthToken(user);
@@ -147,7 +148,7 @@ router.post('/login', authRateLimiter, async (req, res, next) => {
     await ensureAuthTables();
 
     const [[user]] = await pool.query(
-      `SELECT id, name, email, role, avatar_initials, password_hash, is_active
+      `SELECT id, name, email, role, avatar_initials, password_hash, pin_hash, is_active
        FROM users
        WHERE is_active = 1 AND (LOWER(email) = ? OR LOWER(name) = ?)
        LIMIT 1`,
@@ -166,6 +167,7 @@ router.post('/login', authRateLimiter, async (req, res, next) => {
       role: user.role,
       avatar_initials: user.avatar_initials || makeInitials(user.name),
       is_active: user.is_active,
+      has_pin: Boolean(user.pin_hash),
       business_ids
     };
 
@@ -193,6 +195,100 @@ router.get('/me', requireAuth, async (req, res) => {
     success: true,
     data: req.user
   });
+});
+
+// POST /api/auth/pin — buat atau ubah PIN 6 digit (perlu JWT aktif)
+const pinRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: 'Terlalu banyak percobaan PIN. Tunggu 15 menit atau masuk dengan password.'
+});
+
+router.post('/pin', requireAuth, pinRateLimiter, async (req, res, next) => {
+  try {
+    const cleanPin = String(req.body.pin || '').trim();
+    const confirmPin = String(req.body.confirm_pin || '').trim();
+
+    if (!/^\d{6}$/.test(cleanPin)) {
+      return res.status(400).json({ success: false, message: 'PIN harus terdiri dari 6 digit angka' });
+    }
+    if (cleanPin !== confirmPin) {
+      return res.status(400).json({ success: false, message: 'Konfirmasi PIN tidak cocok' });
+    }
+
+    const pinHash = hashPassword(cleanPin);
+    await pool.query('UPDATE users SET pin_hash = ?, updated_at = NOW() WHERE id = ?', [pinHash, req.user.id]);
+
+    res.json({
+      success: true,
+      message: 'PIN cepat berhasil disimpan',
+      data: { has_pin: true }
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/auth/pin-login — buka kunci / login cepat pakai PIN 6 digit
+router.post('/pin-login', pinRateLimiter, async (req, res, next) => {
+  try {
+    const { user_id, identifier, pin } = req.body;
+    const cleanPin = String(pin || '').trim();
+
+    if (!/^\d{6}$/.test(cleanPin)) {
+      return res.status(400).json({ success: false, message: 'Masukkan 6 digit PIN yang valid' });
+    }
+
+    await ensureAuthTables();
+
+    let user = null;
+    if (user_id) {
+      [[user]] = await pool.query(
+        'SELECT id, name, email, role, avatar_initials, pin_hash, is_active FROM users WHERE is_active = 1 AND id = ? LIMIT 1',
+        [parseInt(user_id, 10)]
+      );
+    } else if (identifier) {
+      const cleanId = String(identifier).trim().toLowerCase();
+      [[user]] = await pool.query(
+        'SELECT id, name, email, role, avatar_initials, pin_hash, is_active FROM users WHERE is_active = 1 AND (LOWER(email) = ? OR LOWER(name) = ?) LIMIT 1',
+        [cleanId, cleanId]
+      );
+    } else {
+      return res.status(400).json({ success: false, message: 'Identitas akun wajib disertakan' });
+    }
+
+    if (!user || !user.pin_hash || !verifyPassword(cleanPin, user.pin_hash)) {
+      return res.status(401).json({ success: false, message: 'PIN salah. Coba lagi atau masuk dengan password.' });
+    }
+
+    const business_ids = await getUserBusinessIds(user.id);
+    const safeUser = {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      avatar_initials: user.avatar_initials || makeInitials(user.name),
+      is_active: user.is_active,
+      has_pin: true,
+      business_ids
+    };
+
+    const { token, expiresIn } = signAuthToken(safeUser);
+
+    res.json({
+      success: true,
+      data: {
+        token,
+        expires_in: expiresIn,
+        user: safeUser
+      }
+    });
+  } catch (err) {
+    if (err.statusCode) {
+      return res.status(err.statusCode).json({ success: false, message: err.message });
+    }
+    next(err);
+  }
 });
 
 // POST /api/auth/logout — cabut (revoke) token JWT yang sedang dipakai
