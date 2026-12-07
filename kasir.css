@@ -3766,7 +3766,34 @@ textarea:focus-visible {
     font-size: 16px !important;
   }
 
-  .weekly-summary-cards,
+  .weekly-summary-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .weekly-summary-cards .w-stat-card {
+    min-width: 0;
+    padding: 10px 8px !important;
+    border-radius: 11px;
+  }
+
+  .weekly-summary-cards .w-stat-label {
+    font-size: 9.5px !important;
+    line-height: 1.25;
+  }
+
+  .weekly-summary-cards .w-stat-val {
+    font-size: clamp(12.5px, 3.4vw, 15px) !important;
+    line-height: 1.25;
+    margin: 4px 0 3px !important;
+    overflow-wrap: anywhere;
+  }
+
+  .weekly-summary-cards .w-stat-sub {
+    font-size: 9px !important;
+    line-height: 1.25;
+  }
+
   .talangan-summary-cards,
   .report-stats,
   .erp-summary-grid,
@@ -3776,14 +3803,12 @@ textarea:focus-visible {
     gap: 10px !important;
   }
 
-  .w-stat-card,
   .t-stat-card,
   .stat-card {
     min-width: 0;
     padding: 14px 16px !important;
   }
 
-  .w-stat-val,
   .t-stat-val,
   .stat-card strong {
     font-size: clamp(18px, 5.2vw, 22px) !important;
