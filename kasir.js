@@ -1641,17 +1641,22 @@ function applyAuthSession(user, token) {
   if (posApp) posApp.hidden = false;
 
   const init = user.avatar_initials || makeAuthInitials(user.name);
+  const roleLabel = isOwnerUser(user) ? 'Owner · Aktif' : 'Karyawan · Kasir';
   const elInit = document.querySelector('#topbar-user-initials');
   const elName = document.querySelector('#topbar-user-name');
   const elRole = document.querySelector('#topbar-user-role');
   const ddName = document.querySelector('#dropdown-user-name');
-  const ddEmail = document.querySelector('#dropdown-user-email');
+  const sbInit = document.querySelector('#sidebar-user-initials');
+  const sbName = document.querySelector('#sidebar-user-name');
+  const sbRole = document.querySelector('#sidebar-user-role');
 
   if (elInit) elInit.textContent = init;
   if (elName) elName.textContent = user.name;
-  if (elRole) elRole.textContent = isOwnerUser(user) ? 'Owner · Aktif' : 'Karyawan · Kasir';
+  if (elRole) elRole.textContent = roleLabel;
   if (ddName) ddName.textContent = user.name;
-  if (ddEmail) ddEmail.textContent = user.email || '-';
+  if (sbInit) sbInit.textContent = init;
+  if (sbName) sbName.textContent = user.name;
+  if (sbRole) sbRole.textContent = roleLabel;
 
   const ownerAllowed = isOwnerUser(user);
   document.querySelectorAll('.side-link[data-owner-only="true"]').forEach(link => {
@@ -1881,29 +1886,40 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Profile Dropdown & Logout
+  // Profile Dropdown (Desktop), Sidebar Footer Profile (Mobile) & Logout
   const profileBtn = document.querySelector('#btn-cashier-profile');
   const profileMenu = document.querySelector('#cashier-profile-menu');
   const logoutBtn = document.querySelector('#btn-logout');
+  const sidebarLogoutBtn = document.querySelector('#btn-sidebar-logout');
+  const performLogout = async () => {
+    try {
+      if (typeof apiCall === 'function' && typeof window.getAuthToken === 'function' && window.getAuthToken()) {
+        await apiCall('POST', '/auth/logout');
+      }
+    } catch (_) {}
+    if (profileMenu) profileMenu.hidden = true;
+    const sb = document.querySelector('#app-sidebar');
+    const bd = document.querySelector('#mobile-nav-backdrop');
+    if (sb) sb.classList.remove('mobile-open');
+    if (bd) { bd.classList.remove('active'); bd.hidden = true; }
+    applyAuthSession(null);
+  };
+
   if (profileBtn && profileMenu) {
     profileBtn.addEventListener('click', (e) => {
       e.stopPropagation();
+      if (window.innerWidth <= 1024) {
+        const menuOpenBtn = document.querySelector('#btn-mobile-menu');
+        if (menuOpenBtn) menuOpenBtn.click();
+        return;
+      }
       profileMenu.hidden = !profileMenu.hidden;
     });
     profileMenu.addEventListener('click', (e) => e.stopPropagation());
     document.addEventListener('click', () => { profileMenu.hidden = true; });
   }
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', async () => {
-      try {
-        if (typeof apiCall === 'function' && typeof window.getAuthToken === 'function' && window.getAuthToken()) {
-          await apiCall('POST', '/auth/logout');
-        }
-      } catch (_) {}
-      if (profileMenu) profileMenu.hidden = true;
-      applyAuthSession(null);
-    });
-  }
+  if (logoutBtn) logoutBtn.addEventListener('click', performLogout);
+  if (sidebarLogoutBtn) sidebarLogoutBtn.addEventListener('click', performLogout);
 
   // ── Live Date Pill di Topbar ──
   const updateTopbarDate = () => {
