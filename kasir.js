@@ -1442,10 +1442,10 @@ function updateHistoryView() {
   let html = '';
   for (const [dateStr, txs] of Object.entries(grouped)) {
     const dayTotal = txs.reduce((sum, t) => sum + t.total, 0);
-    html += `
+    html += `<div class="history-day-group">
       <div class="history-date-divider">
         <div class="date-badge">${dateStr}</div>
-        <div class="date-summary">${txs.length} Transaksi · Total ${rupiah(dayTotal)}</div>
+        <div class="date-summary">${txs.length} Transaksi · ${rupiah(dayTotal)}</div>
       </div>
     `;
 
@@ -1464,7 +1464,7 @@ function updateHistoryView() {
           </span>
           <b class="trx-order-num">${tx.orderNum}</b>
           <span><span class="hist-biz-pill ${bizClass}">${bizLabel}</span></span>
-          <span class="hist-time">${tx.time}</span>
+          <span class="hist-time">${tx.time}<span class="hist-mob-biz"> · ${bizLabel}</span></span>
           <span><span class="hist-pay-pill">${tx.payment.toUpperCase()}</span></span>
           <span class="hist-items" title="${itemSummaryStr}">${itemSummaryStr}</span>
           <strong class="hist-total">${rupiah(tx.total)}</strong>
@@ -1474,6 +1474,7 @@ function updateHistoryView() {
         </div>
       `;
     });
+    html += `</div>`;
   }
 
   container.innerHTML = html;

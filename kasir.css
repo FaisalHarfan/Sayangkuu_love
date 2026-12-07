@@ -3234,7 +3234,12 @@ textarea:focus-visible {
   overflow: hidden;
 }
 
-.hist-mob-icon {
+.history-day-group {
+  display: contents;
+}
+
+.hist-mob-icon,
+.hist-mob-biz {
   display: none;
 }
 
@@ -3752,15 +3757,35 @@ textarea:focus-visible {
   .history-flush-card {
     margin: 0 !important;
     min-height: auto !important;
-    padding: 16px 14px !important;
-    border-radius: 14px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .history-flush-card .report-card-head {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
   }
 
   .history-flush-card .report-card-head h3 {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
     color: var(--ink-heading);
     line-height: 1.3;
+  }
+
+  .history-day-group {
+    display: block;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
   }
 
   .history-date-divider {
@@ -3769,24 +3794,24 @@ textarea:focus-visible {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 6px;
-    background: transparent !important;
+    background: #f8fafc !important;
     border: 0 !important;
     border-bottom: 1px solid #e2e8f0 !important;
     border-radius: 0 !important;
-    padding: 12px 2px 6px !important;
-    margin: 8px 0 0 !important;
+    padding: 10px 14px !important;
+    margin: 0 !important;
   }
 
   .history-date-divider .date-badge {
     font-size: 12.5px;
-    font-weight: 700;
-    color: #0f766e;
+    font-weight: 800;
+    color: var(--ink-heading);
   }
 
   .history-date-divider .date-summary {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--ink-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #0f766e;
     background: transparent;
     padding: 0;
     border: 0;
@@ -3809,11 +3834,11 @@ textarea:focus-visible {
   .transaction-row {
     display: grid !important;
     grid-template-columns: 34px 1fr auto !important;
-    row-gap: 3px !important;
+    row-gap: 2px !important;
     column-gap: 10px !important;
-    padding: 11px 4px !important;
+    padding: 12px 14px !important;
     margin-bottom: 0 !important;
-    background: transparent;
+    background: #ffffff;
     border: 0 !important;
     border-bottom: 1px solid #f1f5f9 !important;
     border-radius: 0;
@@ -3821,6 +3846,10 @@ textarea:focus-visible {
     align-items: center;
     cursor: pointer;
     transition: background 0.12s ease;
+  }
+
+  .history-day-group .transaction-row:last-child {
+    border-bottom: 0 !important;
   }
 
   .transaction-row:active {
@@ -3853,10 +3882,11 @@ textarea:focus-visible {
 
   .transaction-row > .trx-order-num {
     grid-column: 3;
-    grid-row: 1;
+    grid-row: 1 / 3;
+    align-self: center;
     justify-self: end;
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 11.5px;
+    font-weight: 500;
     color: var(--ink-muted);
     letter-spacing: 0;
   }
@@ -3870,21 +3900,12 @@ textarea:focus-visible {
     padding: 0;
   }
 
-  .transaction-row > :nth-child(5) {
-    display: none !important;
+  .hist-mob-biz {
+    display: inline;
   }
 
-  .transaction-row > :nth-child(3) {
-    grid-column: 3;
-    grid-row: 2;
-    justify-self: end;
-  }
-
-  .transaction-row .hist-biz-pill {
-    font-size: 10px;
-    padding: 1px 7px;
-  }
-
+  .transaction-row > :nth-child(3),
+  .transaction-row > :nth-child(5),
   .transaction-row > .hist-items,
   .transaction-row > :nth-child(8) {
     display: none !important;
