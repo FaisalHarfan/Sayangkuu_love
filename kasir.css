@@ -3272,16 +3272,16 @@ textarea:focus-visible {
 
   .pos-app,
   .pos-app.hide-cart {
-    display: block;
-    height: auto;
-    min-height: 100dvh;
-    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   .app-topbar {
-    position: sticky;
-    top: 0;
+    position: relative;
+    flex-shrink: 0;
     grid-template-columns: 1fr;
     min-height: calc(58px + env(safe-area-inset-top, 0px));
     padding-top: env(safe-area-inset-top, 0px);
@@ -3393,14 +3393,31 @@ textarea:focus-visible {
 
   /* Workspace */
   .workspace {
+    flex: 1;
+    min-height: 0;
     height: auto;
-    overflow: visible;
-    padding: 14px 14px calc(92px + env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 14px calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .workspace > .view-section {
+    padding-top: 14px;
+  }
+
+  .workspace > #view-menu {
+    padding-top: 0;
   }
 
   .menu-sticky-header {
-    position: static;
-    padding-bottom: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    background: var(--bg-main);
+    margin: 0 -14px 12px;
+    padding: 12px 14px 10px;
+    border-bottom: 1px solid var(--line-color);
   }
 
   .menu-toolbar {
