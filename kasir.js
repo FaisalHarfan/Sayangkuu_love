@@ -518,7 +518,10 @@ async function openQrisPaymentModal(grandTotal) {
   const badgeEl = document.querySelector('#qris-dynamic-badge');
 
   if (totalEl) totalEl.textContent = rupiah(grandTotal);
-  if (imgEl) imgEl.src = 'Assets%20Kasir/qris.jpg';
+  if (imgEl) {
+    imgEl.hidden = true;
+    imgEl.removeAttribute('src');
+  }
   if (badgeEl) {
     badgeEl.innerHTML = '<span class="qris-live-dot"></span><span>Membuat QRIS Dinamis...</span>';
   }
@@ -529,7 +532,10 @@ async function openQrisPaymentModal(grandTotal) {
       ? await apiCall('GET', `/qris/dynamic?amount=${Math.round(grandTotal)}`)
       : await (await fetch(`/api/qris/dynamic?amount=${Math.round(grandTotal)}`)).json();
     if (json && json.success && json.data && json.data.qr_data_url) {
-      if (imgEl) imgEl.src = json.data.qr_data_url;
+      if (imgEl) {
+        imgEl.src = json.data.qr_data_url;
+        imgEl.hidden = false;
+      }
       if (badgeEl) {
         badgeEl.innerHTML = `<span class="qris-live-dot"></span><span>QRIS Dinamis · Terkunci ${rupiah(grandTotal)}</span>`;
       }
@@ -539,6 +545,10 @@ async function openQrisPaymentModal(grandTotal) {
     console.warn('[QRIS] Gagal generate QRIS dinamis, memakai QRIS statis:', err.message);
   }
 
+  if (imgEl) {
+    imgEl.src = 'Assets%20Kasir/qris.jpg';
+    imgEl.hidden = false;
+  }
   if (badgeEl) {
     badgeEl.innerHTML = '<span>QRIS Statis · Customer input nominal manual</span>';
   }
