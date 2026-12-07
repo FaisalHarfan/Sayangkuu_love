@@ -9,10 +9,17 @@ const PROD_APK_API_BASE = 'http://72.62.121.23:8080/api';
 function getApiBase() {
   if (typeof window !== 'undefined') {
     if (window.MACCO_API_BASE) return String(window.MACCO_API_BASE).replace(/\/+$/, '');
+    const proto = window.location.protocol || '';
+    const host = window.location.hostname || '';
+    const port = window.location.port || '';
     const isCapacitorNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
-    const isWebViewRoot = window.location.protocol === 'file:' || window.location.protocol === 'capacitor:' || (window.location.hostname === 'localhost' && !window.location.port);
+    const isWebViewRoot = proto === 'file:' || proto === 'capacitor:' || (host === 'localhost' && !port);
     if (isCapacitorNative || isWebViewRoot) {
       return PROD_APK_API_BASE;
+    }
+    const isIdePreview = proto.includes('vscode') || ((host === 'localhost' || host === '127.0.0.1') && port !== '3000' && port !== '8080');
+    if (isIdePreview) {
+      return 'http://localhost:3000/api';
     }
   }
   return '/api';
