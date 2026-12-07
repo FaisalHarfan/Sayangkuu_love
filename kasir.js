@@ -1865,27 +1865,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Server API URL Config (khusus APK / lintas perangkat)
-  const btnToggleSrv = document.querySelector('#btn-toggle-server-cfg');
-  const srvBox = document.querySelector('#server-cfg-box');
-  const inpApiBase = document.querySelector('#cfg-api-base');
-  const btnSaveApiBase = document.querySelector('#btn-save-api-base');
-  const srvStatus = document.querySelector('#server-cfg-status');
-  if (inpApiBase && typeof window.getApiBase === 'function') {
-    const cur = window.getApiBase();
-    if (cur && cur !== '/api') inpApiBase.value = cur;
-  }
-  if (btnToggleSrv && srvBox) {
-    btnToggleSrv.addEventListener('click', () => { srvBox.hidden = !srvBox.hidden; });
-  }
-  if (btnSaveApiBase && inpApiBase && typeof window.setApiBase === 'function') {
-    btnSaveApiBase.addEventListener('click', () => {
-      window.setApiBase(inpApiBase.value);
-      if (srvStatus) srvStatus.textContent = inpApiBase.value.trim() ? `Tersimpan: ${window.getApiBase()}` : 'Reset ke default (/api)';
-      showToast('Server API Disimpan', window.getApiBase());
-    });
-  }
-
   // Profile Dropdown (Desktop), Sidebar Footer Profile (Mobile) & Logout
   const profileBtn = document.querySelector('#btn-cashier-profile');
   const profileMenu = document.querySelector('#cashier-profile-menu');

@@ -4,25 +4,20 @@
 //  Harus di-load SEBELUM kasir.js di kasir.html
 // ============================================================
 
+const PROD_APK_API_BASE = 'http://72.62.121.23:8080/api';
+
 function getApiBase() {
   if (typeof window !== 'undefined') {
     if (window.MACCO_API_BASE) return String(window.MACCO_API_BASE).replace(/\/+$/, '');
-    try {
-      const saved = localStorage.getItem('macco_api_base');
-      if (saved) return String(saved).replace(/\/+$/, '');
-    } catch (_) {}
+    const isCapacitorNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+    const isWebViewRoot = window.location.protocol === 'file:' || window.location.protocol === 'capacitor:' || (window.location.hostname === 'localhost' && !window.location.port);
+    if (isCapacitorNative || isWebViewRoot) {
+      return PROD_APK_API_BASE;
+    }
   }
   return '/api';
 }
-function setApiBase(url) {
-  const clean = String(url || '').trim().replace(/\/+$/, '');
-  try {
-    if (clean) localStorage.setItem('macco_api_base', clean);
-    else localStorage.removeItem('macco_api_base');
-  } catch (_) {}
-}
 window.getApiBase = getApiBase;
-window.setApiBase = setApiBase;
 
 const AUTH_TOKEN_KEY = 'macco_auth_token_v1';
 
