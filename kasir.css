@@ -3772,6 +3772,9 @@ textarea:focus-visible {
   }
 
   .weekly-summary-cards .w-stat-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     min-width: 0;
     padding: 10px 8px !important;
     border-radius: 11px;
@@ -3779,14 +3782,15 @@ textarea:focus-visible {
 
   .weekly-summary-cards .w-stat-label {
     font-size: 10px !important;
-    line-height: 1.2;
+    line-height: 1.25;
+    min-height: 25px;
     color: var(--ink-muted);
   }
 
   .weekly-summary-cards .w-stat-val {
     font-size: clamp(13px, 3.6vw, 15.5px) !important;
     line-height: 1.25;
-    margin: 5px 0 0 !important;
+    margin: 6px 0 0 !important;
     overflow-wrap: anywhere;
   }
 
