@@ -4,6 +4,7 @@
 //  Hanya dapat diakses oleh Owner/Admin.
 // ============================================================
 const express = require('express');
+const crypto = require('crypto');
 const router  = express.Router();
 const pool    = require('../config/db');
 const { ensureAuthTables, getUserBusinessIds } = require('../middleware/auth');
@@ -22,6 +23,38 @@ router.get('/', async (req, res, next) => {
     }
     res.json({ success: true, data: rows });
   } catch (err) { next(err); }
+});
+
+// POST /api/users — tambah karyawan baru (Owner/Admin)
+router.post('/', async (req, res, next) => {
+  try {
+    const { full_name, username, email, password, role } = req.body;
+    if (!full_name || !password || (!username && !email)) {
+      return res.status(400).json({ success: false, message: 'Nama, username/email, dan password wajib diisi' });
+    }
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
+    const passwordHash = `${salt}:${hash}`;
+    const userRole = ['kasir', 'admin'].includes(role) ? role : 'kasir';
+    const uname = (username || email.split('@')[0]).trim();
+    const uemail = (email || `${uname}@macco.local`).trim();
+
+    const [result] = await pool.query(
+      `INSERT INTO users (username, email, password_hash, full_name, role, is_active)
+       VALUES (?, ?, ?, ?, ?, 1)`,
+      [uname, uemail, passwordHash, String(full_name).trim(), userRole]
+    );
+    const [[newUser]] = await pool.query(
+      'SELECT id, username, email, full_name, role, is_active, created_at FROM users WHERE id = ?',
+      [result.insertId]
+    );
+    res.status(201).json({ success: true, data: newUser });
+  } catch (err) {
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ success: false, message: 'Username atau email sudah terdaftar' });
+    }
+    next(err);
+  }
 });
 
 // PATCH /api/users/:id — aktifkan/nonaktifkan user atau ubah role (Owner only)

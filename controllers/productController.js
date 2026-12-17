@@ -74,7 +74,7 @@ router.get('/:id', async (req, res, next) => {
 // POST /api/products (Owner only)
 router.post('/', requireRole('owner', 'admin'), async (req, res, next) => {
   try {
-    const { business_id, category_id, sku, name, description, base_price, emoji, art_class, has_variant, sort_order } = req.body;
+    const { business_id, category_id, sku, name, description, base_price, emoji, art_class, has_variant, sort_order, image_url } = req.body;
     if (!business_id || !category_id || !sku || !name || base_price === undefined) {
       return res.status(400).json({ success: false, message: 'Field wajib: business_id, category_id, sku, name, base_price' });
     }
@@ -95,12 +95,12 @@ router.post('/', requireRole('owner', 'admin'), async (req, res, next) => {
 
     const [result] = await pool.query(
       `INSERT INTO products
-         (business_id, category_id, sku, name, description, base_price, emoji, art_class, has_variant, sort_order)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         (business_id, category_id, sku, name, description, base_price, emoji, art_class, has_variant, sort_order, image_url)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [business_id, category_id, String(sku).trim(), String(name).trim(),
        description || null, priceInt,
        emoji || null, art_class || null,
-       has_variant ? 1 : 0, sort_order || 0]
+       has_variant ? 1 : 0, sort_order || 0, image_url || null]
     );
     const [[newProduct]] = await pool.query('SELECT * FROM products WHERE id = ?', [result.insertId]);
     res.status(201).json({ success: true, data: newProduct });
@@ -128,7 +128,7 @@ router.put('/:id', requireRole('owner', 'admin'), async (req, res, next) => {
       }
     }
 
-    const allowed = ['name','description','base_price','emoji','art_class','has_variant','is_active','sort_order','category_id'];
+    const allowed = ['name','description','base_price','emoji','art_class','has_variant','is_active','sort_order','category_id','image_url'];
     const fields  = [];
     const params  = [];
     for (const key of allowed) {

@@ -70,6 +70,7 @@ CREATE TABLE IF NOT EXISTS products (
   base_price  INT UNSIGNED  NOT NULL DEFAULT 0,
   emoji       VARCHAR(10)   DEFAULT NULL,
   art_class   VARCHAR(50)   DEFAULT NULL,
+  image_url   LONGTEXT      DEFAULT NULL,
   has_variant TINYINT(1)    NOT NULL DEFAULT 0,
   is_active   TINYINT(1)    NOT NULL DEFAULT 1,
   sort_order  INT           NOT NULL DEFAULT 0,

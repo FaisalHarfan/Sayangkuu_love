@@ -1559,7 +1559,9 @@ function showView(viewId) {
     'ai-bot': 'Macco AI',
     talangan: 'Pendapatan Mingguan',
     inventory: 'Stok & Beban',
-    reports: 'Rekap Closing'
+    reports: 'Rekap Closing',
+    'kelola-menu': 'Kelola Menu',
+    profil: 'Profil'
   };
   if (pageTitle && titleMap[viewId]) pageTitle.innerHTML = titleMap[viewId];
 
@@ -2112,7 +2114,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderPinDots();
         applyAuthSession(json.data.user, json.data.token);
         await runApiBootstrapAfterAuth();
-        showToast('Berhasil Masuk', `Selamat datang kembali, ${json.data.user.name}!`);
         return;
       }
       if (pinErrBox) {

@@ -21,7 +21,7 @@ const PORT = process.env.PORT || 3000;
 // ── Middleware Utama ──────────────────────────────────────────
 app.use(morgan('dev'));                        // request logger
 app.use(cors());                              // izinkan cross-origin (dev)
-app.use(express.json());                      // parse JSON body
+app.use(express.json({ limit: '5mb' }));                      // parse JSON body (termasuk gambar base64)
 app.use(express.urlencoded({ extended: true })); // parse form body
 
 // ── Static Files ─────────────────────────────────────────────

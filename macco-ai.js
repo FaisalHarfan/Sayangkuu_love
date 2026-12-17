@@ -35,6 +35,82 @@ function parseAIText(text) {
     return dp[m][n];
   }
 
+  // Helper: extract Indonesian date / day from report text
+  function parseReportDateInfo(rawText) {
+    const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const MONTH_MAP = {
+      jan: 1, januari: 1, feb: 2, februari: 2, mar: 3, maret: 3,
+      apr: 4, april: 4, mei: 5, jun: 6, juni: 6, jul: 7, juli: 7,
+      agu: 8, agustus: 8, aug: 8, sep: 9, september: 9,
+      okt: 10, oktober: 10, oct: 10, nov: 11, november: 11,
+      des: 12, desember: 12, dec: 12
+    };
+    const now = new Date();
+    let targetDate = null;
+
+    // 1. DD/MM/YYYY or DD-MM-YYYY or DD/MM/YY
+    const dmy = rawText.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})\b/);
+    if (dmy) {
+      const dd = parseInt(dmy[1], 10);
+      const mm = parseInt(dmy[2], 10);
+      let yyyy = parseInt(dmy[3], 10);
+      if (yyyy < 100) yyyy += 2000;
+      if (mm >= 1 && mm <= 12 && dd >= 1 && dd <= 31) {
+        targetDate = new Date(yyyy, mm - 1, dd, now.getHours(), now.getMinutes(), now.getSeconds());
+      }
+    }
+
+    // 2. YYYY-MM-DD
+    if (!targetDate) {
+      const ymd = rawText.match(/\b(20\d{2})[\/\-](\d{1,2})[\/\-](\d{1,2})\b/);
+      if (ymd) {
+        targetDate = new Date(parseInt(ymd[1], 10), parseInt(ymd[2], 10) - 1, parseInt(ymd[3], 10), now.getHours(), now.getMinutes(), now.getSeconds());
+      }
+    }
+
+    // 3. DD NamaBulan YYYY (e.g. 17 Des 2026)
+    if (!targetDate) {
+      const dmyWord = rawText.match(/\b(\d{1,2})\s+([a-zA-Z]+)\s+(20\d{2})\b/);
+      if (dmyWord) {
+        const mNum = MONTH_MAP[dmyWord[2].toLowerCase()];
+        if (mNum) {
+          targetDate = new Date(parseInt(dmyWord[3], 10), mNum - 1, parseInt(dmyWord[1], 10), now.getHours(), now.getMinutes(), now.getSeconds());
+        }
+      }
+    }
+
+    // 4. Day name / "kemarin" / "hari ini"
+    if (!targetDate) {
+      if (/\bkemarin\b/i.test(rawText)) {
+        targetDate = new Date(now);
+        targetDate.setDate(now.getDate() - 1);
+      } else {
+        const dayMatch = rawText.match(/\b(senin|selasa|rabu|kamis|jumat|jum'at|sabtu|minggu)\b/i);
+        if (dayMatch) {
+          const cleanDay = dayMatch[1].toLowerCase().replace("'", '');
+          const idxMap = { minggu: 0, senin: 1, selasa: 2, rabu: 3, kamis: 4, jumat: 5, sabtu: 6 };
+          const wantedDay = idxMap[cleanDay];
+          if (wantedDay !== undefined) {
+            const diff = (now.getDay() - wantedDay + 7) % 7;
+            targetDate = new Date(now);
+            targetDate.setDate(now.getDate() - diff);
+          }
+        }
+      }
+    }
+
+    const d = targetDate || now;
+    const pad = (n) => String(n).padStart(2, '0');
+    const dateISO = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const dateLabel = d.toLocaleDateString('id-ID');
+    const dayName = DAY_NAMES[d.getDay()];
+    const dayLabel = `${dayName}, ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+    const transactionAt = `${dateISO} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    return { dateISO, dateLabel, dayLabel, transactionAt };
+  }
+
+  const reportDateInfo = parseReportDateInfo(text);
+
   // ── WHATSAPP MIXED FORMAT PARSER ─────────────────────────────────────────
   // Handles combined messages like:
   //   Mac n chese chiken french-fries  m 2
@@ -59,12 +135,13 @@ function parseAIText(text) {
       .filter(l => l && !/^[\s.\-_=*]+$/.test(l));
 
     const HEADER_NOISE_RE = /^(?:beli|pengeluaran|penjualan|orderan?|rekap|catatan|notes?|pemasukan|list|rincian)\b[\s:.\-]*$/i;
+    const DATE_LINE_RE = /^(?:(?:senin|selasa|rabu|kamis|jumat|jum'at|sabtu|minggu|kemarin|hari\s*ini)[,\s\-]*)?(?:\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{1,2}\s+[a-zA-Z]+\s+\d{4})?$/i;
     const SIZE_ONLY_LINE_RE = /^(?:[mkbl]\s*\d+\s*)+$/i;
     const EXPENSE_LINE_RE = /^(.+?)\s+rp\.?\s*([\d.,]+(?:\s*(?:rb|k|juta|jt|ribu))?)\.?$/i;
     const HAS_TRAILING_QTY_RE = /\d+\s*$/;
 
-    // 1. Bersihkan header noise ("Beli ....") & gabungkan baris tanpa angka (misal nama menu di atas, size/modifier di bawah)
-    const cleanLines = rawLines.filter(l => !HEADER_NOISE_RE.test(l));
+    // 1. Bersihkan header noise ("Beli ....") & baris tanggal/hari ("Rabu 17/12/2026")
+    const cleanLines = rawLines.filter(l => !HEADER_NOISE_RE.test(l) && !(DATE_LINE_RE.test(l) && l.length > 0));
     const mergedLines = [];
     for (let i = 0; i < cleanLines.length; i++) {
       const line = cleanLines[i];
@@ -275,6 +352,10 @@ function parseAIText(text) {
           total: salesTotal,
           qrTotal,
           cashTotal,
+          dateISO: reportDateInfo.dateISO,
+          dateLabel: reportDateInfo.dateLabel,
+          dayLabel: reportDateInfo.dayLabel,
+          transactionAt: reportDateInfo.transactionAt,
           summary: `${parsedItems.length} menu · Total ${rupiah(salesTotal)} (QR ${rupiah(qrTotal)} + Cash ${rupiah(cashTotal)})`
         });
       }
@@ -897,7 +978,8 @@ function processConversationalAI(text, img, thread, session) {
     saveState();
 
     const now = new Date();
-    const recDate = now.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const firstAction = parsed[0] || {};
+    const recDate = firstAction.dayLabel || firstAction.dateLabel || now.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' });
     const recTime = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
     let replyHtml = `Siap boss! Ini rekap laporan yang sudah dirapikan:<br>`;
@@ -1489,7 +1571,7 @@ async function handleAIApply(customPayload) {
 
       appData.salesHistory.unshift({
         orderNum: '#WA-' + Math.floor(100 + Math.random() * 899),
-        date: new Date().toLocaleDateString('id-ID'),
+        date: action.dateLabel || new Date().toLocaleDateString('id-ID'),
         time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
         total: action.total,
         matchaRev,
@@ -1505,7 +1587,7 @@ async function handleAIApply(customPayload) {
 
       appData.salesHistory.unshift({
         orderNum: '#AI-' + Math.floor(100 + Math.random() * 899),
-        date: new Date().toLocaleDateString('id-ID'),
+        date: action.dateLabel || new Date().toLocaleDateString('id-ID'),
         time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
         total: action.amount,
         matchaRev: action.biz === 'matcha' ? action.amount : 0,

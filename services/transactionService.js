@@ -28,7 +28,8 @@ async function createTransaction(payload) {
     cash_received = 0,
     note          = null,
     user_id       = null,
-    source        = 'pos'
+    source        = 'pos',
+    transaction_at = null
   } = payload;
 
   // ── Validasi awal ────────────────────────────────────────────
@@ -117,15 +118,26 @@ async function createTransaction(payload) {
     const order_number = 'TRX-' + String(Date.now()).slice(-10) + String(Math.floor(100 + Math.random() * 900));
 
     // ── 4. Insert transaksi ──────────────────────────────────────
+    const txAt = transaction_at ? String(transaction_at).slice(0, 19).replace('T', ' ') : null;
     const [txResult] = await conn.query(
-      `INSERT INTO transactions
-         (order_number, source, user_id, payment_method,
-          subtotal, discount_pct, discount_amount, grand_total,
-          cash_received, cash_change, status, note)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'completed', ?)`,
-      [order_number, normalizedSource, user_id, payment_method,
-       subtotal, pct, discount_amount, grand_total,
-       cashRcv, cash_change, note]
+      txAt
+        ? `INSERT INTO transactions
+             (order_number, source, user_id, payment_method,
+              subtotal, discount_pct, discount_amount, grand_total,
+              cash_received, cash_change, status, note, transaction_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'completed', ?, ?)`
+        : `INSERT INTO transactions
+             (order_number, source, user_id, payment_method,
+              subtotal, discount_pct, discount_amount, grand_total,
+              cash_received, cash_change, status, note)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'completed', ?)`,
+      txAt
+        ? [order_number, normalizedSource, user_id, payment_method,
+           subtotal, pct, discount_amount, grand_total,
+           cashRcv, cash_change, note, txAt]
+        : [order_number, normalizedSource, user_id, payment_method,
+           subtotal, pct, discount_amount, grand_total,
+           cashRcv, cash_change, note]
     );
     const transaction_id = txResult.insertId;
 

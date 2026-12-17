@@ -796,7 +796,8 @@ async function apiApplyAIActions(actions) {
           discount_pct:   0,
           cash_received:  action.total,
           user_id:        1,
-          source:         'wa_import'
+          source:         'wa_import',
+          transaction_at: action.transactionAt || undefined
         });
       } else {
         unhandled.push(action);
