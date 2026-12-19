@@ -28,26 +28,52 @@ router.get('/', async (req, res, next) => {
 // POST /api/users — tambah karyawan baru (Owner/Admin)
 router.post('/', async (req, res, next) => {
   try {
-    const { full_name, username, email, password, role } = req.body;
-    if (!full_name || !password || (!username && !email)) {
+    await ensureAuthTables();
+    const { full_name, name, username, email, password, role, business_ids } = req.body;
+    const cleanName = String(full_name || name || '').trim();
+    if (!cleanName || !password || (!username && !email)) {
       return res.status(400).json({ success: false, message: 'Nama, username/email, dan password wajib diisi' });
     }
     const salt = crypto.randomBytes(16).toString('hex');
     const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
     const passwordHash = `${salt}:${hash}`;
     const userRole = ['kasir', 'admin'].includes(role) ? role : 'kasir';
-    const uname = (username || email.split('@')[0]).trim();
-    const uemail = (email || `${uname}@macco.local`).trim();
+    const uname = (username || email.split('@')[0]).trim().toLowerCase();
+    const uemail = (email || `${uname}@macco.local`).trim().toLowerCase();
+    const initials = cleanName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'MK';
+
+    const [dup] = await pool.query(
+      'SELECT id FROM users WHERE LOWER(email) = ? OR LOWER(name) = ? LIMIT 1',
+      [uemail, cleanName.toLowerCase()]
+    );
+    if (dup.length) {
+      return res.status(409).json({ success: false, message: 'Nama atau email sudah terdaftar' });
+    }
 
     const [result] = await pool.query(
-      `INSERT INTO users (username, email, password_hash, full_name, role, is_active)
+      `INSERT INTO users (name, email, role, avatar_initials, password_hash, is_active)
        VALUES (?, ?, ?, ?, ?, 1)`,
-      [uname, uemail, passwordHash, String(full_name).trim(), userRole]
+      [cleanName, uemail, userRole, initials, passwordHash]
     );
+    const userId = result.insertId;
+
+    // Beri akses bisnis ke karyawan baru (default semua bisnis aktif jika tidak dikirim)
+    let bizIds = Array.isArray(business_ids) && business_ids.length > 0
+      ? business_ids.map(n => parseInt(n, 10)).filter(n => Number.isFinite(n) && n > 0)
+      : null;
+    if (!bizIds) {
+      const [allBiz] = await pool.query('SELECT id FROM businesses WHERE is_active = 1');
+      bizIds = allBiz.map(b => b.id);
+    }
+    for (const bizId of bizIds) {
+      await pool.query('INSERT IGNORE INTO user_businesses (user_id, business_id) VALUES (?, ?)', [userId, bizId]);
+    }
+
     const [[newUser]] = await pool.query(
-      'SELECT id, username, email, full_name, role, is_active, created_at FROM users WHERE id = ?',
-      [result.insertId]
+      `SELECT ${SAFE_COLS} FROM users WHERE id = ?`,
+      [userId]
     );
+    newUser.business_ids = await getUserBusinessIds(userId);
     res.status(201).json({ success: true, data: newUser });
   } catch (err) {
     if (err.code === 'ER_DUP_ENTRY') {
